@@ -9,6 +9,7 @@ import { useState } from "react"
 import { HuiCheckbox } from "./components/hui-checkbox"
 import { HuiInputText } from "./components/hui-input-text"
 import { HuiInputTextArea } from "./components/hui-input-textarea"
+import { HuiInputNumber } from "./components/hui-input-number"
 import { HuiInputDate } from "./components/hui-input-date"
 import { HuiRadioGroup, HuiRadio } from "./components/hui-radio"
 import { useTheme } from "./hooks/use-theme"
@@ -299,6 +300,48 @@ function MainContent() {
             placeholder={t.birthDate}
             value={formData.birthDate}
           />
+        </div>
+        <div>
+          <HuiInputNumber
+            label={t.age}
+            max={120}
+            min={0}
+            onChange={set("age")}
+            step={1}
+            value={formData.age}
+          />
+        </div>
+        <div>
+          <HuiInputNumber
+            formatter={(v) => v.toLocaleString()}
+            label={t.currentSalary}
+            onChange={set("currentSalary")}
+            placeholder={t.currentSalary}
+            value={formData.currentSalary}
+          />
+        </div>
+        <div>
+          <div className="mb-1 text-sm">{t.expectedSalary}</div>
+          <div className="flex flex-row gap-4">
+            <HuiInputNumber
+              label={t.salaryFrom}
+              layout="horizontal"
+              labelWidth="quarter"
+              formatter={(v) =>
+                `$ ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`
+              }
+              onChange={set("salaryFrom")}
+              step={1000}
+              value={formData.salaryFrom}
+            />
+            <HuiInputNumber
+              label={t.salaryTo}
+              layout="horizontal"
+              labelWidth="quarter"
+              onChange={set("salaryTo")}
+              value={formData.salaryTo}
+            />
+          </div>
         </div>
         <div>
           <HuiInputText
