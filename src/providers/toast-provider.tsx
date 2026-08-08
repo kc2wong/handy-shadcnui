@@ -83,9 +83,11 @@ function HuiToastList({ position = "top" }: { position?: ToastPosition }) {
         )}
       >
         <ToastContent>
-          {renderToastIcon(toastItem.type)}
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <ToastTitle />
+            <div className="flex items-center gap-2">
+              {renderToastIcon(toastItem.type)}
+              <ToastTitle />
+            </div>
             <ToastDescription />
           </div>
           {hasAction && <ToastAction />}
@@ -96,18 +98,18 @@ function HuiToastList({ position = "top" }: { position?: ToastPosition }) {
   })
 }
 
+// Below `sm:`, left/right is intentionally left untouched so the viewport keeps the base
+// ToastViewport's `inset-x-4` (both edges anchored, safe width). Overriding left/right below
+// `sm:` leaves only one edge anchored with no explicit width, which collapses the toast box
+// (shrink-to-fit against a `w-auto` parent whose child is `w-full` never resolves to non-zero).
 const viewportPositionClasses: Record<ToastPosition, string> = {
-  "top-start":
-    "!top-4 !bottom-auto !left-4 !right-auto sm:!left-4 sm:!right-auto sm:!top-4 sm:!bottom-auto",
-  top: "!top-4 !bottom-auto !left-1/2 !-translate-x-1/2 !right-auto sm:!left-1/2 sm:!-translate-x-1/2 sm:!right-auto sm:!top-4 sm:!bottom-auto",
-  "top-end":
-    "!top-4 !bottom-auto !left-auto !right-4 sm:!right-4 sm:!left-auto sm:!top-4 sm:!bottom-auto",
-  "bottom-start":
-    "!bottom-4 !top-auto !left-4 !right-auto sm:!left-4 sm:!right-auto sm:!bottom-4 sm:!top-auto",
+  "top-start": "!top-4 !bottom-auto sm:!left-4 sm:!right-auto",
+  top: "!top-4 !bottom-auto sm:!left-1/2 sm:!-translate-x-1/2 sm:!right-auto",
+  "top-end": "!top-4 !bottom-auto sm:!right-4 sm:!left-auto",
+  "bottom-start": "!bottom-4 !top-auto sm:!left-4 sm:!right-auto",
   bottom:
-    "!bottom-4 !top-auto !left-1/2 !-translate-x-1/2 !right-auto sm:!left-1/2 sm:!-translate-x-1/2 sm:!right-auto sm:!bottom-4 sm:!top-auto",
-  "bottom-end":
-    "!bottom-4 !top-auto !left-auto !right-4 sm:!right-4 sm:!left-auto sm:!bottom-4 sm:!top-auto",
+    "!bottom-4 !top-auto sm:!left-1/2 sm:!-translate-x-1/2 sm:!right-auto",
+  "bottom-end": "!bottom-4 !top-auto sm:!right-4 sm:!left-auto",
 }
 
 function HuiToaster({ position = "top" }: { position?: ToastPosition }) {
