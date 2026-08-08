@@ -15,6 +15,7 @@ import { HuiInputText } from './components/hui-input-text';
 import { HuiInputTextArea } from './components/hui-input-textarea';
 import { HuiRadioGroup, HuiRadio } from './components/hui-radio';
 import { HuiSwitch } from './components/hui-switch';
+import { HuiTabList, HuiTab } from './components/hui-tab';
 import type { ThemeType } from './contexts/handy-shadcn-ui-context';
 import { useTheme } from './hooks/use-theme';
 
@@ -176,6 +177,7 @@ function MainContent() {
   const theme = useTheme();
   const spinner = useSpinner();
   const toast = useToast();
+  const [activeTab, setActiveTab] = useState<'personal' | 'employment' | 'workRecords'>('personal');
 
   const [formData, setFormData] = useState({
     fullName: null as string | null,
@@ -190,7 +192,7 @@ function MainContent() {
     zipCode: null as string | null,
     country: null as string | null,
     biography: null as string | null,
-    employeeId: 'EMP-20240001',
+    employeeId: 'EMP-20240001' as string | null,
     department: null as string | null,
     currentSalary: null as number | null,
     salaryFrom: null as number | null,
@@ -206,8 +208,8 @@ function MainContent() {
       setFormData((prev) => ({ ...prev, [key]: value }));
 
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
+    <div className="flex min-h-svh justify-center p-6">
+      <div className="flex w-full max-w-3xl min-w-0 flex-col gap-4 text-sm leading-loose">
         <div>
           <h1 className="font-medium">Project ready!</h1>
           <p>You may now add components and start building.</p>
@@ -284,163 +286,226 @@ function MainContent() {
             onChange={set('receiveNotifications')}
           />
         </div>
-        <div>
-          <HuiInputText
-            hint={t.fullNameHint}
-            label={t.fullName}
-            onChange={set('fullName')}
-            placeholder={t.fullName}
-            required
-            value={formData.fullName}
-          />
-        </div>
-        <div>
-          <HuiInputDate
-            label={t.birthDate}
-            onChange={(d) => setFormData((prev) => ({ ...prev, birthDate: d ?? null }))}
-            placeholder={t.birthDate}
-            value={formData.birthDate}
-          />
-        </div>
-        <div>
-          <HuiInputNumber
-            label={t.age}
-            max={120}
-            min={0}
-            onChange={set('age')}
-            step={1}
-            value={formData.age}
-          />
-        </div>
-        <div>
-          <HuiInputNumber
-            formatter={(v) => v.toLocaleString()}
-            label={t.currentSalary}
-            onChange={set('currentSalary')}
-            placeholder={t.currentSalary}
-            value={formData.currentSalary}
-          />
-        </div>
-        <div>
-          <HuiInputGroup
-            items={[
-              {
-                element: (
-                  <HuiInputNumber
-                    formatter={(v) => `$ ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`}
-                    label={t.salaryFrom}
-                    onChange={set('salaryFrom')}
-                    step={1000}
-                    value={formData.salaryFrom}
-                  />
-                ),
-              },
-              {
-                element: (
-                  <HuiInputNumber
-                    label={t.salaryTo}
-                    onChange={set('salaryTo')}
-                    value={formData.salaryTo}
-                  />
-                ),
-              },
-            ]}
-            label={t.expectedSalary}
-          />
-        </div>
-        <div>
-          <HuiInputText
-            hint={t.emailHint}
-            label={t.email}
-            onChange={set('email')}
-            placeholder="name@company.com"
-            type="email"
-            value={formData.email}
-          />
-        </div>
-        <div>
-          <HuiInputText
-            label={t.password}
-            onChange={set('password')}
-            placeholder="••••••••"
-            type="password"
-            value={formData.password}
-          />
-        </div>
-        <div>
-          <HuiInputGroup
-            items={[
-              {
-                element: (
-                  <HuiInputText
-                    onChange={set('addrLine1')}
-                    placeholder={t.addressLine1}
-                    value={formData.addrLine1}
-                  />
-                ),
-              },
-              {
-                element: (
-                  <HuiInputText
-                    onChange={set('addrLine2')}
-                    placeholder={t.addressLine2}
-                    value={formData.addrLine2}
-                  />
-                ),
-              },
-            ]}
-            label={t.streetAddress}
-          />
-        </div>
-        <div>
-          <HuiInputGroup
-            items={[
-              {
-                element: (
-                  <HuiInputText onChange={set('city')} placeholder={t.city} value={formData.city} />
-                ),
-                weight: 2,
-              },
-              {
-                element: (
-                  <HuiInputText
-                    onChange={set('zipCode')}
-                    placeholder={t.zipCode}
-                    value={formData.zipCode}
-                  />
-                ),
-                weight: 1,
-              },
-            ]}
-            label={t.cityZip}
-          />
-        </div>
-        <div>
-          <HuiInputTextArea
-            hint={t.biographyHint}
-            label={t.biography}
-            maxLength={300}
-            onChange={set('biography')}
-            placeholder={t.biography}
-            value={formData.biography}
-          />
-        </div>
-        <div>
-          <HuiRadioGroup
-            label={t.gender}
-            labelWidth="third"
-            layout="horizontal"
-            onChange={(value) => {
-              setFormData((prev) => ({ ...prev, gender: value }));
-            }}
-            required
-            value={formData.gender}
-          >
-            <HuiRadio label={t.male} value="male" />
-            <HuiRadio label={t.female} value="female" />
-            <HuiRadio label={t.other} value="other" />
-          </HuiRadioGroup>
-        </div>
+        <h2 className="font-medium">{t.pageTitle}</h2>
+
+        <HuiTabList<'personal' | 'employment' | 'workRecords'>
+          onTabSelect={(data) => setActiveTab(data.value)}
+          selectedValue={activeTab}
+        >
+          <HuiTab name={t.personal} value="personal">
+            <div className="mt-4 flex flex-col gap-4">
+              <div>
+                <HuiInputText
+                  hint={t.fullNameHint}
+                  label={t.fullName}
+                  onChange={set('fullName')}
+                  placeholder={t.fullName}
+                  required
+                  value={formData.fullName}
+                />
+              </div>
+              <div>
+                <HuiInputDate
+                  label={t.birthDate}
+                  onChange={(d) => setFormData((prev) => ({ ...prev, birthDate: d ?? null }))}
+                  placeholder={t.birthDate}
+                  value={formData.birthDate}
+                />
+              </div>
+              <div>
+                <HuiInputNumber
+                  label={t.age}
+                  max={120}
+                  min={0}
+                  onChange={set('age')}
+                  step={1}
+                  value={formData.age}
+                />
+              </div>
+              <div>
+                <HuiInputText
+                  hint={t.emailHint}
+                  label={t.email}
+                  onChange={set('email')}
+                  placeholder="name@company.com"
+                  type="email"
+                  value={formData.email}
+                />
+              </div>
+              <div>
+                <HuiInputText
+                  label={t.password}
+                  onChange={set('password')}
+                  placeholder="••••••••"
+                  type="password"
+                  value={formData.password}
+                />
+              </div>
+              <div>
+                <HuiInputGroup
+                  items={[
+                    {
+                      element: (
+                        <HuiInputText
+                          onChange={set('addrLine1')}
+                          placeholder={t.addressLine1}
+                          value={formData.addrLine1}
+                        />
+                      ),
+                    },
+                    {
+                      element: (
+                        <HuiInputText
+                          onChange={set('addrLine2')}
+                          placeholder={t.addressLine2}
+                          value={formData.addrLine2}
+                        />
+                      ),
+                    },
+                  ]}
+                  label={t.streetAddress}
+                />
+              </div>
+              <div>
+                <HuiInputGroup
+                  items={[
+                    {
+                      element: (
+                        <HuiInputText
+                          onChange={set('city')}
+                          placeholder={t.city}
+                          value={formData.city}
+                        />
+                      ),
+                      weight: 2,
+                    },
+                    {
+                      element: (
+                        <HuiInputText
+                          onChange={set('zipCode')}
+                          placeholder={t.zipCode}
+                          value={formData.zipCode}
+                        />
+                      ),
+                      weight: 1,
+                    },
+                  ]}
+                  label={t.cityZip}
+                />
+              </div>
+              <div>
+                <HuiInputText
+                  label={t.country}
+                  onChange={set('country')}
+                  placeholder={t.country}
+                  value={formData.country}
+                />
+              </div>
+              <div>
+                <HuiInputTextArea
+                  hint={t.biographyHint}
+                  label={t.biography}
+                  maxLength={300}
+                  onChange={set('biography')}
+                  placeholder={t.biography}
+                  value={formData.biography}
+                />
+              </div>
+              <div>
+                <HuiRadioGroup
+                  label={t.gender}
+                  labelWidth="third"
+                  layout="horizontal"
+                  onChange={(value) => {
+                    setFormData((prev) => ({ ...prev, gender: value }));
+                  }}
+                  required
+                  value={formData.gender}
+                >
+                  <HuiRadio label={t.male} value="male" />
+                  <HuiRadio label={t.female} value="female" />
+                  <HuiRadio label={t.other} value="other" />
+                </HuiRadioGroup>
+              </div>
+            </div>
+          </HuiTab>
+          <HuiTab name={t.employment} value="employment">
+            <div className="mt-4 flex flex-col gap-4">
+              <div>
+                <HuiInputText
+                  label={t.employeeId}
+                  onChange={set('employeeId')}
+                  readOnly
+                  value={formData.employeeId}
+                />
+              </div>
+              <div>
+                <HuiInputText
+                  label={t.department}
+                  onChange={set('department')}
+                  placeholder={t.department}
+                  value={formData.department}
+                />
+              </div>
+              <div>
+                <HuiInputDate
+                  label={t.joinDate}
+                  onChange={(d) => setFormData((prev) => ({ ...prev, joinDate: d ?? null }))}
+                  placeholder={t.joinDate}
+                  value={formData.joinDate}
+                />
+              </div>
+              <div>
+                <HuiInputNumber
+                  formatter={(v) => v.toLocaleString()}
+                  label={t.currentSalary}
+                  onChange={set('currentSalary')}
+                  placeholder={t.currentSalary}
+                  value={formData.currentSalary}
+                />
+              </div>
+              <div>
+                <HuiInputGroup
+                  items={[
+                    {
+                      element: (
+                        <HuiInputNumber
+                          formatter={(v) =>
+                            `$ ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
+                          }
+                          label={t.salaryFrom}
+                          onChange={set('salaryFrom')}
+                          step={1000}
+                          value={formData.salaryFrom}
+                        />
+                      ),
+                    },
+                    {
+                      element: (
+                        <HuiInputNumber
+                          label={t.salaryTo}
+                          onChange={set('salaryTo')}
+                          value={formData.salaryTo}
+                        />
+                      ),
+                    },
+                  ]}
+                  label={t.expectedSalary}
+                />
+              </div>
+              <div>
+                <HuiCheckbox
+                  checked={formData.agreeTerms}
+                  label={t.agreeTerms}
+                  onChange={set('agreeTerms')}
+                />
+              </div>
+            </div>
+          </HuiTab>
+          <HuiTab name={t.workRecords} value="workRecords">
+            <div className="mt-4 text-muted-foreground">{t.tableNoData}</div>
+          </HuiTab>
+        </HuiTabList>
       </div>
     </div>
   );

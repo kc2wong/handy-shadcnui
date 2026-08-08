@@ -126,5 +126,8 @@
     }
   html {
     @apply font-sans;
+    /* Reserve the scrollbar's width whether or not it's currently needed, so centered layouts
+       don't shift horizontally when switching between content of different heights. */
+    scrollbar-gutter: stable;
     }
 }
