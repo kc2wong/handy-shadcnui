@@ -1,78 +1,72 @@
-import React from "react"
+import React from 'react';
 
-import { cn } from "@/lib/utils"
-import { Label } from "@/components/shadcn/ui/label"
-import { RadioGroup, RadioGroupItem } from "@/components/shadcn/ui/radio-group"
+import { Label } from '@/components/shadcn/ui/label';
+import { RadioGroup, RadioGroupItem } from '@/components/shadcn/ui/radio-group';
+import { cn } from '@/lib/utils';
 
-import { withInputField, type FieldLayoutProps } from "./with-input-field"
+import { withInputField, type FieldLayoutProps } from './with-input-field';
 
 // Define a pure, independent prop type supported by both FluentUI and shadcn
 interface HuiRadioProps {
   /** The value submitted when this option is selected. */
-  value: string
+  value: string;
   /** Label rendered next to the radio button. */
-  label: string
+  label: string;
   /** Map from FluentUI 'disabled': Disables interaction if true */
-  disabled?: boolean
+  disabled?: boolean;
   /** Custom CSS class for the item + label wrapper. */
-  className?: string
+  className?: string;
   /** Optional id override; auto-generated when omitted. */
-  id?: string
+  id?: string;
 }
 
 /** A single radio option: pairs RadioGroupItem with its Label. Use inside a <HuiRadioGroup>. */
-const HuiRadio: React.FC<HuiRadioProps> = ({
-  value,
-  label,
-  disabled,
-  className,
-  id,
-}) => {
-  const generatedId = React.useId()
-  const inputId = id ?? generatedId
+const HuiRadio: React.FC<HuiRadioProps> = ({ value, label, disabled, className, id }) => {
+  const generatedId = React.useId();
+  const inputId = id ?? generatedId;
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
-      <RadioGroupItem id={inputId} value={value} disabled={disabled} />
+    <div className={cn('flex items-center gap-2', className)}>
+      <RadioGroupItem disabled={disabled} id={inputId} value={value} />
       {label && <Label htmlFor={inputId}>{label}</Label>}
     </div>
-  )
-}
+  );
+};
 
 // horizontal-stacked is intentionally excluded from layout — not a supported variant here
-type RadioListLayout = "vertical" | "horizontal"
+type RadioListLayout = 'vertical' | 'horizontal';
 
 // Define a pure, independent prop type supported by both FluentUI and shadcn
 interface BaseRadioGroupProps {
   /** Controlled value of the currently selected option. */
-  value?: string
+  value?: string;
   /** Uncontrolled initial value. */
-  defaultValue?: string
+  defaultValue?: string;
   /** Name shared by the underlying radio inputs, used on form submission. */
-  name?: string
+  name?: string;
   /** Map from FluentUI 'disabled': Disables the entire group. */
-  disabled?: boolean
+  disabled?: boolean;
   /** Map from FluentUI 'required': Marks the group mandatory. */
-  required?: boolean
+  required?: boolean;
   /** Fires with the newly selected value. */
-  onChange?: (value: string) => void
+  onChange?: (value: string) => void;
   /** One or more <HuiRadio> options. */
-  children?: React.ReactNode
+  children?: React.ReactNode;
   /** Custom CSS class for the radio group root. */
-  className?: string
+  className?: string;
   /** Custom CSS styles for the radio group root. */
-  style?: React.CSSProperties
+  style?: React.CSSProperties;
   /** When true, change events are silently swallowed. Defaults to false. */
-  readOnly?: boolean
+  readOnly?: boolean;
 }
 
 /** Props for HuiRadioGroup. */
-type HuiRadioGroupProps = BaseRadioGroupProps & FieldLayoutProps
+type HuiRadioGroupProps = BaseRadioGroupProps & FieldLayoutProps;
 
 const RawInputRadio: React.FC<
   BaseRadioGroupProps & {
-    id?: string
-    radioListLayout: RadioListLayout
+    id?: string;
+    radioListLayout: RadioListLayout;
   }
 > = ({
   id,
@@ -90,53 +84,47 @@ const RawInputRadio: React.FC<
 }) => {
   const handleChange = (nextValue: string) => {
     if (!readOnly) {
-      onChange?.(nextValue)
+      onChange?.(nextValue);
     }
-  }
+  };
 
   return (
     <RadioGroup
-      id={id}
-      value={value}
-      defaultValue={defaultValue}
-      name={name}
-      disabled={disabled}
-      required={required}
-      onValueChange={handleChange}
       className={cn(
-        radioListLayout === "horizontal"
-          ? "flex flex-row flex-wrap gap-4"
-          : "flex flex-col gap-2",
+        radioListLayout === 'horizontal' ? 'flex flex-row flex-wrap gap-4' : 'flex flex-col gap-2',
         className
       )}
+      defaultValue={defaultValue}
+      disabled={disabled}
+      id={id}
+      name={name}
+      onValueChange={handleChange}
+      required={required}
       style={style}
+      value={value}
     >
       {children}
     </RadioGroup>
-  )
-}
+  );
+};
 
-const EnhancedInputRadio = withInputField(RawInputRadio)
+const EnhancedInputRadio = withInputField(RawInputRadio);
 
 const HuiRadioGroup: React.FC<HuiRadioGroupProps> = (props) => {
-  const { layout = "vertical", labelWidth = "auto", ...rest } = props
+  const { layout = 'vertical', labelWidth = 'auto', ...rest } = props;
 
-  return layout === "vertical" ? (
+  return layout === 'vertical' ? (
     // no labelWidth for vertical
-    <EnhancedInputRadio
-      {...rest}
-      layout="vertical"
-      radioListLayout="horizontal"
-    />
+    <EnhancedInputRadio {...rest} layout="vertical" radioListLayout="horizontal" />
   ) : (
     <EnhancedInputRadio
       {...rest}
+      labelWidth={labelWidth}
       layout="horizontal"
       radioListLayout="vertical"
-      labelWidth={labelWidth}
     />
-  )
-}
+  );
+};
 
-export { HuiRadioGroup, HuiRadio }
-export type { HuiRadioGroupProps, HuiRadioProps }
+export { HuiRadioGroup, HuiRadio };
+export type { HuiRadioGroupProps, HuiRadioProps };

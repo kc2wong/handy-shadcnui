@@ -1,56 +1,53 @@
-import * as React from "react"
+import * as React from 'react';
 
-import { cn } from "@/lib/utils"
-import { Textarea } from "@/components/shadcn/ui/textarea"
+import { Textarea } from '@/components/shadcn/ui/textarea';
+import { cn } from '@/lib/utils';
 
-import { withInputField, type FieldLayoutProps } from "./with-input-field"
+import { withInputField, type FieldLayoutProps } from './with-input-field';
 
 type BaseInputTextAreaProps = Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-  "defaultValue" | "id" | "value" | "onChange"
+  'defaultValue' | 'id' | 'value' | 'onChange'
 > & {
-  value: string | null
-  onChange: (value: string | null) => void
+  value: string | null;
+  onChange: (value: string | null) => void;
   /** Custom CSS class for the textarea root. */
-  className?: string
+  className?: string;
   /** Custom CSS styles for the textarea root. */
-  style?: React.CSSProperties
-}
+  style?: React.CSSProperties;
+};
 
-const RawInputTextArea: React.FC<BaseInputTextAreaProps & { id?: string }> = (
-  props
-) => {
-  const { value, onChange, className, style, rows = 4, ...rest } = props
+const RawInputTextArea: React.FC<BaseInputTextAreaProps & { id?: string }> = (props) => {
+  const { value, onChange, className, style, rows = 4, ...rest } = props;
 
   return (
     <Textarea
       {...rest}
-      className={cn("field-sizing-fixed", className)}
+      className={cn('field-sizing-fixed', className)}
       onChange={(ev) => onChange(ev.target.value ?? null)}
       rows={rows}
       style={style}
-      value={value ?? ""}
+      value={value ?? ''}
     />
-  )
-}
+  );
+};
 
-const EnhancedInputTextArea = withInputField(RawInputTextArea)
+const EnhancedInputTextArea = withInputField(RawInputTextArea);
 
 /** Props for HuiInputTextArea. When maxLength is set, a character counter appears in the message area unless additionalMessage is provided. */
-type HuiInputTextAreaProps = BaseInputTextAreaProps & FieldLayoutProps
+type HuiInputTextAreaProps = BaseInputTextAreaProps & FieldLayoutProps;
 
 /** Multi-line text area. Automatically appends a character counter when maxLength is set and no additionalMessage is given. */
 const HuiInputTextArea: React.FC<HuiInputTextAreaProps> = (props) => {
-  const { value, maxLength, additionalMessage, onChange, ...rest } = props
+  const { value, maxLength, additionalMessage, onChange, ...rest } = props;
 
   const charCounter =
     maxLength !== undefined ? (
       <span className="text-xs text-muted-foreground">
-        {(value ?? "").length}/{maxLength}
+        {(value ?? '').length}/{maxLength}
       </span>
-    ) : undefined
-  const onClear =
-    value !== null && value !== "" ? () => onChange(null) : undefined
+    ) : undefined;
+  const onClear = value !== null && value !== '' ? () => onChange(null) : undefined;
 
   return (
     <EnhancedInputTextArea
@@ -61,8 +58,8 @@ const HuiInputTextArea: React.FC<HuiInputTextAreaProps> = (props) => {
       onClear={onClear}
       value={value}
     />
-  )
-}
+  );
+};
 
-export { HuiInputTextArea }
-export type { HuiInputTextAreaProps }
+export { HuiInputTextArea };
+export type { HuiInputTextAreaProps };

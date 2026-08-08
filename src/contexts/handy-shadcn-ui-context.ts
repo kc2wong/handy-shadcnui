@@ -1,7 +1,7 @@
-import { createContext } from "react"
+import { createContext } from 'react';
 
-import type { SpinnerContextConfig } from "./spinner-context"
-import type { ToastContextConfig } from "./toast-context"
+import type { SpinnerContextConfig } from './spinner-context';
+import type { ToastContextConfig } from './toast-context';
 
 // ─── Language ────────────────────────────────────────────────────────────────
 
@@ -9,59 +9,57 @@ import type { ToastContextConfig } from "./toast-context"
 
 /** Provider-level configuration for spinner and toast. */
 type Component = {
-  spinner?: SpinnerContextConfig
-  toast?: ToastContextConfig
-}
+  spinner?: SpinnerContextConfig;
+  toast?: ToastContextConfig;
+};
 
 // ─── Theme ───────────────────────────────────────────────────────────────────
 
 /** Active theme key. */
-type ThemeType = "light" | "dark" | "custom"
+type ThemeType = 'light' | 'dark' | 'custom';
 
 /** Provider-level configuration for theme. */
 type ThemeConfig = {
   /** Initial theme when nothing is stored yet. Defaults to the OS color-scheme preference. */
-  defaultTheme?: ThemeType
-  storageKey?: string
-  disableTransitionOnChange?: boolean
+  defaultTheme?: ThemeType;
+  storageKey?: string;
+  disableTransitionOnChange?: boolean;
   /** Disables the global 'd' keydown shortcut that toggles light/dark. Defaults to false. */
-  disableThemeToggleShortcut?: boolean
-}
+  disableThemeToggleShortcut?: boolean;
+};
 
 // ─── Logging ─────────────────────────────────────────────────────────────────
 
 /** Severity levels for logMessage and useLogger. */
-type LoggingLevel = "info" | "warn" | "error" | "debug"
+type LoggingLevel = 'info' | 'warn' | 'error' | 'debug';
 
 // ─── Config & Context ────────────────────────────────────────────────────────
 
 /** Configuration prop of HandyShadcnUiProvider. All fields are optional; sensible defaults are provided. */
 type HandyShadcnUiConfig = {
   /** Viewport width (px) at which the mobile layout activates. Defaults to 600. */
-  mobileBreakpoint?: number
-  component?: Component
-  theme?: ThemeConfig
+  mobileBreakpoint?: number;
+  component?: Component;
+  theme?: ThemeConfig;
   loggerConfig?: {
     /** Custom logger. Defaults to console.log with a [LEVEL] prefix when omitted. */
-    logMessage?: (message: string, level: LoggingLevel) => void
-  }
-}
+    logMessage?: (message: string, level: LoggingLevel) => void;
+  };
+};
 
 /** Context shape consumed by useTheme, useLogger, and useIsMobile. */
 type HandyShadcnUiContextType = {
-  selectedTheme: ThemeType
-  switchTheme: (themeType: ThemeType) => void
-  mobileBreakpoint: number
+  selectedTheme: ThemeType;
+  switchTheme: (themeType: ThemeType) => void;
+  mobileBreakpoint: number;
   // IANA timezone or UTC offset
-  timeZone: string
-  logMessage: (message: string, level?: LoggingLevel) => void
-}
+  timeZone: string;
+  logMessage: (message: string, level?: LoggingLevel) => void;
+};
 
-const HandyShadcnUiContext = createContext<
-  HandyShadcnUiContextType | undefined
->(undefined)
+const HandyShadcnUiContext = createContext<HandyShadcnUiContextType | undefined>(undefined);
 
-export { HandyShadcnUiContext }
+export { HandyShadcnUiContext };
 export type {
   Component,
   ThemeType,
@@ -69,4 +67,4 @@ export type {
   LoggingLevel,
   HandyShadcnUiConfig,
   HandyShadcnUiContextType,
-}
+};
