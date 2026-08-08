@@ -1,0 +1,45 @@
+import React from "react"
+import { cn } from "@/lib/utils"
+
+import { useIsMobile } from "@/hooks/use-mobile"
+
+/** Props for HuiButtonPanel. */
+type HuiButtonPanelProps = {
+  className?: string
+  /** Horizontal alignment of buttons. Defaults to `'right'`. */
+  alignItems?: "left" | "right"
+  children: React.ReactNode
+}
+
+/** Flex row of action buttons that collapses to a full-width column on mobile. */
+const HuiButtonPanel: React.FC<HuiButtonPanelProps> = ({
+  className,
+  alignItems = "right",
+  children,
+}) => {
+  const isMobile = useIsMobile()
+
+  return (
+    <div
+      className={cn(
+        // Base styles (styles.root)
+        // Note: "gap-4" is typically 1rem (16px), which is equivalent to standard medium spacing tokens.
+        "flex gap-4",
+
+        // Responsive direction logic (isMobile ? styles.column : styles.row)
+        isMobile ? "flex-col items-stretch" : "flex-row",
+
+        // Alignment logic (alignItems === 'left' ? styles.left : styles.right)
+        alignItems === "left" ? "justify-start" : "justify-end",
+
+        // Forward external className
+        className
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
+export { HuiButtonPanel }
+export type { HuiButtonPanelProps }

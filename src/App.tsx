@@ -1,6 +1,204 @@
-import { Button } from "@/components/ui/button"
+import { HuiButton } from "@/components/hui-button"
+import { HuiButtonPanel } from "@/components/hui-button-panel"
+import { HandyShadcnUiProvider } from "@/providers/handy-shadcn-ui-provider"
+import { useDialog } from "@/hooks/use-dialog"
+import { useSpinner } from "@/hooks/use-spinner"
+import { useToast } from "@/hooks/use-toast"
+import { HuiSwitch } from "./components/hui-switch"
+import { useState } from "react"
+import { HuiCheckbox } from "./components/hui-checkbox"
+import { HuiInputText } from "./components/hui-input-text"
+import { HuiRadioGroup, HuiRadio } from "./components/hui-radio"
+import { useTheme } from "./hooks/use-theme"
+import type { ThemeType } from "./contexts/handy-shadcn-ui-context"
 
-export function App() {
+const LABELS = {
+  en: {
+    pageTitle: "Employee Profile",
+    // Settings
+    theme: "Theme",
+    lightTheme: "Light",
+    darkTheme: "Dark",
+    kidsTheme: "Kids",
+    mobileView: "Mobile View",
+    // Tabs
+    personal: "Personal",
+    employment: "Employment",
+    workRecords: "Work Records",
+    // Personal
+    fullName: "Full Name",
+    fullNameHint: "Enter your legal name as it appears on your ID.",
+    jobTitle: "Job Title",
+    gender: "Gender",
+    male: "Male",
+    female: "Female",
+    other: "Other",
+    birthDate: "Date of Birth",
+    age: "Age",
+    email: "Email Address",
+    emailHint: "We'll never share your email.",
+    password: "Password",
+    streetAddress: "Street Address",
+    addressLine1: "Line 1",
+    addressLine2: "Line 2 (Optional)",
+    cityZip: "City / Zip",
+    city: "City",
+    zipCode: "Zip Code",
+    country: "Country",
+    biography: "Biography",
+    biographyHint: "Tell us a bit about yourself (max 300 characters).",
+    // Employment
+    employeeId: "Employee ID",
+    department: "Department",
+    currentSalary: "Current Salary",
+    expectedSalary: "Expected Salary",
+    salaryFrom: "From",
+    salaryTo: "To",
+    joinDate: "Join Date",
+    shift: "Shift",
+    shiftStart: "Start Time",
+    shiftEnd: "End Time",
+    agreeTerms: "I agree to the terms and conditions",
+    receiveNotifications: "Receive notifications",
+    // Work records table headers
+    recordId: "ID",
+    project: "Project",
+    role: "Role",
+    period: "Period",
+    status: "Status",
+    // Table pagination
+    tablePageSize: "Rows:",
+    tableNoData: "No data found",
+    tablePageRange: "{{from}}–{{to}} of {{total}}",
+    tableNext: "Next",
+    tableNextN: "Next {{n}}",
+    tablePrev: "Prev",
+    tablePrevN: "Prev {{n}}",
+    // Carousel
+    carouselAutoplay: "Autoplay",
+    carouselNext: "Next",
+    carouselPrev: "Previous",
+    // Multi-lang field language names
+    languages: ["English", "繁體中文"] as string[],
+    // Buttons
+    cancel: "Cancel",
+    save: "Save",
+    confirmCancelTitle: "Confirm Cancel",
+    confirmCancelMsg: "Are you sure you want to discard your changes?",
+    yes: "Yes",
+  },
+  "zh-TW": {
+    pageTitle: "員工個人資料",
+    // Settings
+    theme: "主題",
+    lightTheme: "淺色",
+    darkTheme: "深色",
+    kidsTheme: "兒童",
+    mobileView: "手機視圖",
+    // Tabs
+    personal: "個人資料",
+    employment: "職業資訊",
+    interests: "興趣愛好",
+    workRecords: "工作記錄",
+    // Personal
+    fullName: "全名",
+    fullNameHint: "請輸入與身份證一致的全名。",
+    jobTitle: "職位",
+    gender: "性別",
+    male: "男",
+    female: "女",
+    other: "其他",
+    birthDate: "出生日期",
+    age: "年齡",
+    email: "電子郵件",
+    emailHint: "我們不會分享您的電子郵件。",
+    password: "密碼",
+    streetAddress: "街道地址",
+    addressLine1: "地址一",
+    addressLine2: "地址二（選填）",
+    cityZip: "城市 / 郵遞區號",
+    city: "城市",
+    zipCode: "郵遞區號",
+    country: "國家",
+    biography: "個人簡介",
+    biographyHint: "簡單介紹一下自己（最多 300 字）。",
+    // Employment
+    employeeId: "員工編號",
+    department: "部門",
+    currentSalary: "目前薪資",
+    expectedSalary: "期望薪資",
+    salaryFrom: "最低",
+    salaryTo: "最高",
+    joinDate: "入職日期",
+    shift: "班次",
+    shiftStart: "開始時間",
+    shiftEnd: "結束時間",
+    agreeTerms: "我同意條款及細則",
+    receiveNotifications: "接收通知",
+    // Work records table headers
+    recordId: "編號",
+    project: "項目",
+    role: "角色",
+    period: "時間",
+    status: "狀態",
+    // Table pagination
+    tablePageSize: "每頁行數：",
+    tableNoData: "沒有資料",
+    tablePageRange: "第 {{from}}–{{to}} 筆，共 {{total}} 筆",
+    tableNext: "下一頁",
+    tableNextN: "後 {{n}} 頁",
+    tablePrev: "上一頁",
+    tablePrevN: "前 {{n}} 頁",
+    // Carousel
+    carouselAutoplay: "自動播放",
+    carouselNext: "下一張",
+    carouselPrev: "上一張",
+    // Multi-lang field language names
+    languages: ["English", "繁體中文"] as string[],
+    // Buttons
+    cancel: "取消",
+    save: "儲存",
+    confirmCancelTitle: "確認取消",
+    confirmCancelMsg: "您確定要捨棄所做的更改嗎？",
+    yes: "確定",
+  },
+} as const
+
+function MainContent() {
+  const t = LABELS["en"]
+  const dialog = useDialog()
+  const theme = useTheme()
+  const spinner = useSpinner()
+  const toast = useToast()
+
+  const [formData, setFormData] = useState({
+    fullName: null as string | null,
+    gender: "other",
+    birthDate: null as Date | null,
+    age: null as number | null,
+    email: null as string | null,
+    password: null as string | null,
+    addrLine1: null as string | null,
+    addrLine2: null as string | null,
+    city: null as string | null,
+    zipCode: null as string | null,
+    country: null as string | null,
+    biography: null as string | null,
+    employeeId: "EMP-20240001",
+    department: null as string | null,
+    currentSalary: null as number | null,
+    salaryFrom: null as number | null,
+    salaryTo: null as number | null,
+    joinDate: null as Date | null,
+    agreeTerms: false,
+    receiveNotifications: true,
+  })
+
+  const set =
+    <K extends keyof typeof formData>(key: K) =>
+    (value: (typeof formData)[K]) =>
+      setFormData((prev) => ({ ...prev, [key]: value }))
+
   return (
     <div className="flex min-h-svh p-6">
       <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
@@ -8,13 +206,124 @@ export function App() {
           <h1 className="font-medium">Project ready!</h1>
           <p>You may now add components and start building.</p>
           <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+
+          {/* Settings bar */}
+          <div style={{ paddingTop: 20, paddingBottom: 20 }}>
+            <HuiRadioGroup
+              label={t.theme}
+              layout="horizontal"
+              labelWidth="half"
+              noMessage
+              onChange={(data) => theme.switchTheme(data as ThemeType)}
+              value={theme.currentTheme}
+            >
+              <HuiRadio label={t.lightTheme} value="light" />
+              <HuiRadio label={t.darkTheme} value="dark" />
+            </HuiRadioGroup>
+          </div>
+
+          <HuiButtonPanel>
+            <HuiButton
+              appearance="primary"
+              onClick={() => {
+                dialog.openDialog({
+                  content: t.confirmCancelMsg,
+                  primaryButton: { action: () => {}, label: t.yes },
+                  title: t.confirmCancelTitle,
+                })
+              }}
+            >
+              Dialog
+            </HuiButton>
+            <HuiButton
+              appearance="primary"
+              onClick={() => {
+                spinner.show("Loading....")
+                setTimeout(() => {
+                  spinner.hide()
+                }, 2000)
+              }}
+            >
+              Spinner
+            </HuiButton>
+            <HuiButton
+              appearance="secondary"
+              onClick={() => {
+                toast.success("Operation completed successfully!")
+              }}
+            >
+              Toast Success
+            </HuiButton>
+            <HuiButton
+              appearance="secondary"
+              onClick={() => {
+                toast.error("Failed to save changes.", "Dismiss")
+              }}
+            >
+              Toast Error
+            </HuiButton>
+          </HuiButtonPanel>
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
+        <div>
+          <HuiSwitch
+            checked={formData.receiveNotifications}
+            label={t.receiveNotifications}
+            onChange={set("receiveNotifications")}
+          />
+        </div>
+        <div>
+          <HuiCheckbox
+            checked={formData.receiveNotifications}
+            label={t.receiveNotifications}
+            onChange={set("receiveNotifications")}
+          />
+        </div>
+        <div>
+          <HuiInputText
+            hint={t.fullNameHint}
+            label={t.fullName}
+            onChange={set("fullName")}
+            placeholder={t.fullName}
+            required
+            value={formData.fullName}
+          />
+        </div>
+        <div>
+          <HuiRadioGroup
+            layout="horizontal"
+            labelWidth="third"
+            label={t.gender}
+            onChange={(value) => {
+              setFormData((prev) => ({ ...prev, gender: value }))
+            }}
+            required
+            value={formData.gender}
+          >
+            <HuiRadio label={t.male} value="male" />
+            <HuiRadio label={t.female} value="female" />
+            <HuiRadio label={t.other} value="other" />
+          </HuiRadioGroup>
+        </div>
+        {/* <div className="font-mono text-xs text-muted-foreground">
           (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
+        </div> */}
       </div>
     </div>
+  )
+}
+
+export function App() {
+  return (
+    <HandyShadcnUiProvider
+      mobileBreakpoint={600}
+      loggerConfig={{
+        logMessage: (message, level) => {
+          console.log(`[${level.toUpperCase()}] ${message}`)
+        },
+      }}
+    >
+      <MainContent />
+    </HandyShadcnUiProvider>
   )
 }
 
