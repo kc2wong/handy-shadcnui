@@ -72,7 +72,7 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean }>(
       infoMessage,
       noMessage = false,
       layout = 'vertical',
-      labelWidth = 'medium',
+      labelWidth = 'quarter',
       additionalMessage,
       clearable = true,
       onClear,
