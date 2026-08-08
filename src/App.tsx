@@ -8,6 +8,7 @@ import { HuiSwitch } from "./components/hui-switch"
 import { useState } from "react"
 import { HuiCheckbox } from "./components/hui-checkbox"
 import { HuiInputText } from "./components/hui-input-text"
+import { HuiInputDate } from "./components/hui-input-date"
 import { HuiRadioGroup, HuiRadio } from "./components/hui-radio"
 import { useTheme } from "./hooks/use-theme"
 import type { ThemeType } from "./contexts/handy-shadcn-ui-context"
@@ -289,6 +290,16 @@ function MainContent() {
           />
         </div>
         <div>
+          <HuiInputDate
+            label={t.birthDate}
+            onChange={(d) =>
+              setFormData((prev) => ({ ...prev, birthDate: d ?? null }))
+            }
+            placeholder={t.birthDate}
+            value={formData.birthDate}
+          />
+        </div>
+        <div>
           <HuiRadioGroup
             layout="horizontal"
             labelWidth="third"
@@ -304,9 +315,6 @@ function MainContent() {
             <HuiRadio label={t.other} value="other" />
           </HuiRadioGroup>
         </div>
-        {/* <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div> */}
       </div>
     </div>
   )
