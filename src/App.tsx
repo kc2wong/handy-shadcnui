@@ -9,6 +9,7 @@ import { HandyShadcnUiProvider } from '@/providers/handy-shadcn-ui-provider';
 
 import { HuiCheckbox } from './components/hui-checkbox';
 import { HuiInputDate } from './components/hui-input-date';
+import { HuiInputGroup } from './components/hui-input-group';
 import { HuiInputNumber } from './components/hui-input-number';
 import { HuiInputText } from './components/hui-input-text';
 import { HuiInputTextArea } from './components/hui-input-textarea';
@@ -321,25 +322,31 @@ function MainContent() {
           />
         </div>
         <div>
-          <div className="mb-1 text-sm">{t.expectedSalary}</div>
-          <div className="flex flex-row gap-4">
-            <HuiInputNumber
-              formatter={(v) => `$ ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`}
-              label={t.salaryFrom}
-              labelWidth="quarter"
-              layout="horizontal"
-              onChange={set('salaryFrom')}
-              step={1000}
-              value={formData.salaryFrom}
-            />
-            <HuiInputNumber
-              label={t.salaryTo}
-              labelWidth="quarter"
-              layout="horizontal"
-              onChange={set('salaryTo')}
-              value={formData.salaryTo}
-            />
-          </div>
+          <HuiInputGroup
+            items={[
+              {
+                element: (
+                  <HuiInputNumber
+                    formatter={(v) => `$ ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`}
+                    label={t.salaryFrom}
+                    onChange={set('salaryFrom')}
+                    step={1000}
+                    value={formData.salaryFrom}
+                  />
+                ),
+              },
+              {
+                element: (
+                  <HuiInputNumber
+                    label={t.salaryTo}
+                    onChange={set('salaryTo')}
+                    value={formData.salaryTo}
+                  />
+                ),
+              },
+            ]}
+            label={t.expectedSalary}
+          />
         </div>
         <div>
           <HuiInputText
@@ -358,6 +365,54 @@ function MainContent() {
             placeholder="••••••••"
             type="password"
             value={formData.password}
+          />
+        </div>
+        <div>
+          <HuiInputGroup
+            items={[
+              {
+                element: (
+                  <HuiInputText
+                    onChange={set('addrLine1')}
+                    placeholder={t.addressLine1}
+                    value={formData.addrLine1}
+                  />
+                ),
+              },
+              {
+                element: (
+                  <HuiInputText
+                    onChange={set('addrLine2')}
+                    placeholder={t.addressLine2}
+                    value={formData.addrLine2}
+                  />
+                ),
+              },
+            ]}
+            label={t.streetAddress}
+          />
+        </div>
+        <div>
+          <HuiInputGroup
+            items={[
+              {
+                element: (
+                  <HuiInputText onChange={set('city')} placeholder={t.city} value={formData.city} />
+                ),
+                weight: 2,
+              },
+              {
+                element: (
+                  <HuiInputText
+                    onChange={set('zipCode')}
+                    placeholder={t.zipCode}
+                    value={formData.zipCode}
+                  />
+                ),
+                weight: 1,
+              },
+            ]}
+            label={t.cityZip}
           />
         </div>
         <div>
