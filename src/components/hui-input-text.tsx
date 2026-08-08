@@ -58,25 +58,26 @@ const RawInputText: React.FC<
   }
 
   const inputType = type === "password" && showPassword ? "text" : type
+  const hasValue = (props.value?.length ?? 0) > 0
 
   const trailingContent =
-    type === "password" ? (
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
-        onClick={togglePasswordVisibility}
-      >
-        {showPassword ? (
-          <EyeOff className="h-4 w-4" />
-        ) : (
-          <Eye className="h-4 w-4" />
-        )}
-      </Button>
-    ) : (
-      contentAfter
-    )
+    type === "password"
+      ? hasValue && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+            onClick={togglePasswordVisibility}
+          >
+            {showPassword ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
+          </Button>
+        )
+      : contentAfter
 
   return (
     <div className={cn("relative", className)} style={style}>

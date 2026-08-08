@@ -8,6 +8,7 @@ import { HuiSwitch } from "./components/hui-switch"
 import { useState } from "react"
 import { HuiCheckbox } from "./components/hui-checkbox"
 import { HuiInputText } from "./components/hui-input-text"
+import { HuiInputTextArea } from "./components/hui-input-textarea"
 import { HuiInputDate } from "./components/hui-input-date"
 import { HuiRadioGroup, HuiRadio } from "./components/hui-radio"
 import { useTheme } from "./hooks/use-theme"
@@ -297,6 +298,35 @@ function MainContent() {
             }
             placeholder={t.birthDate}
             value={formData.birthDate}
+          />
+        </div>
+        <div>
+          <HuiInputText
+            hint={t.emailHint}
+            label={t.email}
+            onChange={set("email")}
+            placeholder="name@company.com"
+            type="email"
+            value={formData.email}
+          />
+        </div>
+        <div>
+          <HuiInputText
+            label={t.password}
+            onChange={set("password")}
+            placeholder="••••••••"
+            type="password"
+            value={formData.password}
+          />
+        </div>
+        <div>
+          <HuiInputTextArea
+            hint={t.biographyHint}
+            label={t.biography}
+            maxLength={300}
+            onChange={set("biography")}
+            placeholder={t.biography}
+            value={formData.biography}
           />
         </div>
         <div>

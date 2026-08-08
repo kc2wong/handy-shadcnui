@@ -205,7 +205,6 @@ const HandyShadcnUiProvider = ({
       if (logMessageConfig?.logMessage) {
         logMessageConfig.logMessage(message, level)
       } else {
-        // eslint-disable-next-line no-console
         console.log(`[${level.toUpperCase()}] ${message}`)
       }
     },
