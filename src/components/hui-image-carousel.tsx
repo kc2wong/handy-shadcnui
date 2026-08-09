@@ -79,14 +79,14 @@ const HuiImageCarousel: React.FC<HuiImageCarouselProps> = ({
               </CarouselItem>
             ))}
           </CarouselContent>
-          <HuiTooltip message={prevLabel}>
+          <HuiTooltip text={prevLabel}>
             <CarouselPrevious
               aria-label={prevLabel}
               className="left-2"
               onClick={() => api?.scrollPrev()}
             />
           </HuiTooltip>
-          <HuiTooltip message={nextLabel}>
+          <HuiTooltip text={nextLabel}>
             <CarouselNext
               aria-label={nextLabel}
               className="right-2"
@@ -96,7 +96,7 @@ const HuiImageCarousel: React.FC<HuiImageCarouselProps> = ({
         </div>
 
         <div className="mt-3 flex items-center justify-center gap-3">
-          <HuiTooltip message={autoplayLabel}>
+          <HuiTooltip text={autoplayLabel}>
             <Button
               aria-label={autoplayLabel}
               aria-pressed={isPlaying}

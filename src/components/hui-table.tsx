@@ -177,7 +177,7 @@ const NavLink: React.FC<{
   label: string;
   onClick: () => void;
 }> = ({ disabled, icon, label, onClick }) => (
-  <HuiTooltip message={label}>
+  <HuiTooltip text={label}>
     <PaginationLink
       aria-disabled={disabled}
       aria-label={label}

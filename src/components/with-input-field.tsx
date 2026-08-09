@@ -107,7 +107,7 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean }>(
             {required && <span className="text-destructive">*</span>}
 
             {hint && (
-              <HuiTooltip message={hint} showOn="click">
+              <HuiTooltip showOn="click" text={hint}>
                 <Info className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               </HuiTooltip>
             )}

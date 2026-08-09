@@ -12,7 +12,7 @@ type DisableableElement = React.ReactElement<{
 /** Props for HuiTooltip. */
 type HuiTooltipProps = {
   /** Text shown in the tooltip/popover. */
-  message: string;
+  text: string;
   /** Whether the message shows on hover or on click of the wrapped content. Defaults to 'hover'. */
   showOn?: 'hover' | 'click';
   /**
@@ -32,7 +32,7 @@ type HuiTooltipProps = {
  * If the wrapped element is itself disabled (disabled or aria-disabled), it's rendered as-is.
  */
 const HuiTooltip: React.FC<HuiTooltipProps> = ({
-  message,
+  text,
   showOn = 'hover',
   dismissMs = 2000,
   position,
@@ -73,7 +73,7 @@ const HuiTooltip: React.FC<HuiTooltipProps> = ({
           }
         />
         <PopoverContent className="w-auto max-w-xs px-3 py-1.5 text-xs" side={position}>
-          {message}
+          {text}
         </PopoverContent>
       </Popover>
     );
@@ -84,7 +84,7 @@ const HuiTooltip: React.FC<HuiTooltipProps> = ({
       <TooltipTrigger
         render={<span className="inline-flex cursor-help items-center">{children}</span>}
       />
-      <TooltipContent side={position}>{message}</TooltipContent>
+      <TooltipContent side={position}>{text}</TooltipContent>
     </Tooltip>
   );
 };

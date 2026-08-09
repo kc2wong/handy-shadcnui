@@ -319,7 +319,7 @@ function MainContent() {
           </div>
 
           <HuiButtonPanel>
-            <HuiTooltip message="Opens a confirmation dialog (hover-triggered tooltip).">
+            <HuiTooltip text="Opens a confirmation dialog (hover-triggered tooltip).">
               <HuiButton
                 appearance="primary"
                 onClick={() => {
@@ -333,7 +333,7 @@ function MainContent() {
                 Dialog
               </HuiButton>
             </HuiTooltip>
-            <HuiTooltip message="Shows a loading spinner for 2 seconds (hover-triggered tooltip).">
+            <HuiTooltip text="Shows a loading spinner for 2 seconds (hover-triggered tooltip).">
               <HuiButton
                 appearance="primary"
                 onClick={() => {
@@ -346,7 +346,7 @@ function MainContent() {
                 Spinner
               </HuiButton>
             </HuiTooltip>
-            <HuiTooltip message="Shows a success toast (click-triggered tooltip).">
+            <HuiTooltip text="Shows a success toast (click-triggered tooltip).">
               <HuiButton
                 appearance="secondary"
                 onClick={() => {
@@ -356,7 +356,7 @@ function MainContent() {
                 Toast Success
               </HuiButton>
             </HuiTooltip>
-            <HuiTooltip message="Shows an error toast (click-triggered tooltip).">
+            <HuiTooltip text="Shows an error toast (click-triggered tooltip).">
               <HuiButton
                 appearance="secondary"
                 onClick={() => {
