@@ -9,6 +9,7 @@ import { HandyShadcnUiProvider } from '@/providers/handy-shadcn-ui-provider';
 
 import { HuiCheckbox } from './components/hui-checkbox';
 import { HuiInputDate } from './components/hui-input-date';
+import { HuiInputDropdown, type HuiInputDropdownOption } from './components/hui-input-dropdown';
 import { HuiInputGroup } from './components/hui-input-group';
 import { HuiInputMultiLangText, type MultiLangText } from './components/hui-input-multi-lang';
 import { HuiInputNumber } from './components/hui-input-number';
@@ -212,6 +213,32 @@ function MainContent() {
     (value: (typeof formData)[K]) =>
       setFormData((prev) => ({ ...prev, [key]: value }));
 
+  const countryOptions: HuiInputDropdownOption[] = [
+    { group: 'Asia', text: 'China', value: 'cn' },
+    { group: 'Asia', text: 'Hong Kong', value: 'hk' },
+    { group: 'Asia', text: 'Japan', value: 'jp' },
+    { group: 'Asia', text: 'Singapore', value: 'sg' },
+    { group: 'Asia', text: 'South Korea', value: 'kr' },
+    { group: 'Asia', text: 'Taiwan', value: 'tw' },
+    { group: 'Europe', text: 'France', value: 'fr' },
+    { disabled: true, group: 'Europe', text: 'Germany', value: 'de' },
+    { group: 'Europe', text: 'United Kingdom', value: 'gb' },
+    { group: 'North America', text: 'Canada', value: 'ca' },
+    { group: 'North America', text: 'United States', value: 'us' },
+    { group: 'Oceania', text: 'Australia', value: 'au' },
+  ];
+
+  const departmentOptions: HuiInputDropdownOption[] = [
+    { text: 'Design', value: 'design' },
+    { text: 'Engineering', value: 'engineering' },
+    { text: 'Finance', value: 'finance' },
+    { text: 'Human Resources', value: 'hr' },
+    { text: 'Legal', value: 'legal' },
+    { text: 'Marketing', value: 'marketing' },
+    { text: 'Operations', value: 'operations' },
+    { text: 'Product', value: 'product' },
+  ];
+
   return (
     <div className="flex min-h-svh justify-center p-6">
       <div className="flex w-full max-w-3xl min-w-0 flex-col gap-4 text-sm leading-loose">
@@ -399,9 +426,12 @@ function MainContent() {
                 />
               </div>
               <div>
-                <HuiInputText
+                <HuiInputDropdown
                   label={t.country}
-                  onChange={set('country')}
+                  onChange={(val) =>
+                    setFormData((prev) => ({ ...prev, country: val as string | null }))
+                  }
+                  options={countryOptions}
                   placeholder={t.country}
                   value={formData.country}
                 />
@@ -454,9 +484,12 @@ function MainContent() {
                 />
               </div>
               <div>
-                <HuiInputText
+                <HuiInputDropdown
                   label={t.department}
-                  onChange={set('department')}
+                  onChange={(val) =>
+                    setFormData((prev) => ({ ...prev, department: val as string | null }))
+                  }
+                  options={departmentOptions}
                   placeholder={t.department}
                   value={formData.department}
                 />
