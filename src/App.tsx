@@ -13,6 +13,7 @@ import { HuiInputGroup } from './components/hui-input-group';
 import { HuiInputNumber } from './components/hui-input-number';
 import { HuiInputText } from './components/hui-input-text';
 import { HuiInputTextArea } from './components/hui-input-textarea';
+import { HuiInputTime, type HuiTime as Time } from './components/hui-input-time';
 import { HuiRadioGroup, HuiRadio } from './components/hui-radio';
 import { HuiSwitch } from './components/hui-switch';
 import { HuiTabList, HuiTab } from './components/hui-tab';
@@ -198,6 +199,8 @@ function MainContent() {
     salaryFrom: null as number | null,
     salaryTo: null as number | null,
     joinDate: null as Date | null,
+    shiftStart: null as Time | null,
+    shiftEnd: null as Time | null,
     agreeTerms: false,
     receiveNotifications: true,
   });
@@ -491,6 +494,33 @@ function MainContent() {
                     },
                   ]}
                   label={t.expectedSalary}
+                />
+              </div>
+              <div>
+                <HuiInputGroup
+                  items={[
+                    {
+                      element: (
+                        <HuiInputTime
+                          in24HourFormat={false}
+                          onChange={set('shiftStart')}
+                          placeholder={t.shiftStart}
+                          value={formData.shiftStart}
+                          withSeconds={true}
+                        />
+                      ),
+                    },
+                    {
+                      element: (
+                        <HuiInputTime
+                          onChange={set('shiftEnd')}
+                          placeholder={t.shiftEnd}
+                          value={formData.shiftEnd}
+                        />
+                      ),
+                    },
+                  ]}
+                  label={t.shift}
                 />
               </div>
               <div>
