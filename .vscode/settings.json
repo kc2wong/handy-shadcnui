@@ -1,3 +1,7 @@
 {
-  "eslint.useFlatConfig": true
+  "eslint.useFlatConfig": true,
+  "files.associations": {
+    "src/index.css": "tailwindcss"
+  },
+  "css.lint.unknownAtRules": "ignore"
 }

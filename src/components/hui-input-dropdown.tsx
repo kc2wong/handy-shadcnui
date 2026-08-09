@@ -226,7 +226,7 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
           render={
             <Input
               autoComplete="off"
-              className="cursor-pointer pr-8"
+              className={cn('cursor-pointer pr-8', className)}
               disabled={disabled}
               id={id}
               onKeyDown={(e) => e.preventDefault()}
@@ -243,13 +243,13 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
             disabled && 'opacity-50'
           )}
         />
-        <DrawerContent className="[--drawer-height:60vh]">
+        <DrawerContent>
           {drawerTitle && (
             <DrawerHeader>
               <DrawerTitle>{drawerTitle}</DrawerTitle>
             </DrawerHeader>
           )}
-          <div className="overflow-y-auto p-4">
+          <div className="min-h-0 overflow-y-auto p-4">
             <OptionList
               groupedOptions={groupedOptions}
               onSelect={handleOptionSelect}

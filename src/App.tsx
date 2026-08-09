@@ -5,6 +5,7 @@ import { HuiButtonPanel } from '@/components/hui-button-panel';
 import { useDialog } from '@/hooks/use-dialog';
 import { useSpinner } from '@/hooks/use-spinner';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 import { HandyShadcnUiProvider } from '@/providers/handy-shadcn-ui-provider';
 
 import { HuiCheckbox } from './components/hui-checkbox';
@@ -19,6 +20,7 @@ import { HuiInputTime, type HuiTime as Time } from './components/hui-input-time'
 import { HuiRadioGroup, HuiRadio } from './components/hui-radio';
 import { HuiSwitch } from './components/hui-switch';
 import { HuiTabList, HuiTab } from './components/hui-tab';
+import { HuiTable, HuiColumn } from './components/hui-table';
 import type { ThemeType } from './contexts/handy-shadcn-ui-context';
 import { useTheme } from './hooks/use-theme';
 
@@ -173,6 +175,52 @@ const LABELS = {
     yes: '確定',
   },
 } as const;
+
+type WorkRecord = {
+  id: string;
+  project: string;
+  role: string;
+  period: string;
+  status: string;
+};
+
+const workRecords: WorkRecord[] = [
+  {
+    id: 'WR-001',
+    period: '2021 Q1 – Q4',
+    project: 'Core Platform',
+    role: 'Engineer',
+    status: 'completed',
+  },
+  {
+    id: 'WR-002',
+    period: '2022 Q1 – Q2',
+    project: 'Mobile App v2',
+    role: 'Lead Engineer',
+    status: 'completed',
+  },
+  {
+    id: 'WR-003',
+    period: '2022 Q3 – 2023 Q1',
+    project: 'Data Pipeline',
+    role: 'Tech Lead',
+    status: 'completed',
+  },
+  {
+    id: 'WR-004',
+    period: '2023 Q2 – Q4',
+    project: 'AI Dashboard',
+    role: 'Principal Eng.',
+    status: 'completed',
+  },
+  {
+    id: 'WR-005',
+    period: '2024 Q1 – present',
+    project: 'Cloud Migration',
+    role: 'Architect',
+    status: 'active',
+  },
+];
 
 function MainContent() {
   const t = LABELS['en'];
@@ -577,7 +625,52 @@ function MainContent() {
             </div>
           </HuiTab>
           <HuiTab name={t.workRecords} value="workRecords">
-            <div className="mt-4 text-muted-foreground">{t.tableNoData}</div>
+            <div className="mt-4">
+              <HuiTable
+                data={workRecords}
+                langLabel={{
+                  noData: t.tableNoData,
+                  pageRange: t.tablePageRange,
+                  pageSize: t.tablePageSize,
+                  paginationBar: {
+                    next: t.tableNext,
+                    nextN: t.tableNextN,
+                    previous: t.tablePrev,
+                    previousN: t.tablePrevN,
+                  },
+                }}
+                pagination={{
+                  offset: 0,
+                  pageSize: 10,
+                  pageSizeOption: [5, 10, 20],
+                  position: 'bottom',
+                  totalRecord: workRecords.length,
+                }}
+                width={{ minWidth: '900px' }}
+              >
+                <HuiColumn field="id" header={t.recordId} style={{ width: '10%' }} />
+                <HuiColumn field="project" header={t.project} sortable style={{ width: '40%' }} />
+                <HuiColumn field="role" header={t.role} style={{ width: '20%' }} />
+                <HuiColumn field="period" header={t.period} style={{ width: '20%' }} />
+                <HuiColumn
+                  builder={(value) => (
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-xs font-medium',
+                        value === 'active'
+                          ? 'bg-primary/15 text-primary'
+                          : 'bg-muted text-muted-foreground'
+                      )}
+                    >
+                      {String(value)}
+                    </span>
+                  )}
+                  field="status"
+                  header={t.status}
+                  style={{ width: '10%' }}
+                />
+              </HuiTable>
+            </div>
           </HuiTab>
         </HuiTabList>
       </div>
