@@ -197,7 +197,7 @@ const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => 
           {isPm ? 'PM' : 'AM'}
         </span>
       )}
-      <div className="absolute inset-y-0 right-1 flex flex-col items-center justify-center">
+      <div className="absolute inset-y-0 right-2.5 flex flex-col items-center justify-center">
         <ChevronUp
           className={arrowClass(interactive)}
           onClick={() => handleArrow(1)}

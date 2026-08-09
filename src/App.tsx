@@ -10,6 +10,7 @@ import { HandyShadcnUiProvider } from '@/providers/handy-shadcn-ui-provider';
 import { HuiCheckbox } from './components/hui-checkbox';
 import { HuiInputDate } from './components/hui-input-date';
 import { HuiInputGroup } from './components/hui-input-group';
+import { HuiInputMultiLangText, type MultiLangText } from './components/hui-input-multi-lang';
 import { HuiInputNumber } from './components/hui-input-number';
 import { HuiInputText } from './components/hui-input-text';
 import { HuiInputTextArea } from './components/hui-input-textarea';
@@ -182,6 +183,7 @@ function MainContent() {
 
   const [formData, setFormData] = useState({
     fullName: null as string | null,
+    jobTitle: null as MultiLangText | null,
     gender: 'other',
     birthDate: null as Date | null,
     age: null as number | null,
@@ -412,6 +414,15 @@ function MainContent() {
                   onChange={set('biography')}
                   placeholder={t.biography}
                   value={formData.biography}
+                />
+              </div>
+              <div>
+                <HuiInputMultiLangText
+                  label={t.jobTitle}
+                  langLabel={{ languages: t.languages }}
+                  onChange={set('jobTitle')}
+                  placeholder={t.jobTitle}
+                  value={formData.jobTitle}
                 />
               </div>
               <div>
