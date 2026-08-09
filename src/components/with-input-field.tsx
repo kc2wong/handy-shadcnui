@@ -8,9 +8,10 @@ import {
   FieldError,
   FieldLabel,
 } from '@/components/shadcn/ui/field';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/shadcn/ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+
+import { HuiTooltip } from './hui-tooltip';
 
 /**
  * Common layout and labeling properties shared across all input components.
@@ -106,17 +107,9 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean }>(
             {required && <span className="text-destructive">*</span>}
 
             {hint && (
-              <Popover>
-                <PopoverTrigger
-                  className="inline-flex shrink-0 cursor-pointer items-center text-muted-foreground"
-                  data-testid="info-label"
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </PopoverTrigger>
-                <PopoverContent className="w-auto max-w-xs px-3 py-1.5 text-xs">
-                  {hint}
-                </PopoverContent>
-              </Popover>
+              <HuiTooltip message={hint} showOn="click">
+                <Info className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              </HuiTooltip>
             )}
 
             {clearable !== false &&

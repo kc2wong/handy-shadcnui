@@ -22,6 +22,7 @@ import { HuiRadioGroup, HuiRadio } from './components/hui-radio';
 import { HuiSwitch } from './components/hui-switch';
 import { HuiTabList, HuiTab } from './components/hui-tab';
 import { HuiTable, HuiColumn } from './components/hui-table';
+import { HuiTooltip } from './components/hui-tooltip';
 import type { ThemeType } from './contexts/handy-shadcn-ui-context';
 import { useTheme } from './hooks/use-theme';
 
@@ -318,45 +319,53 @@ function MainContent() {
           </div>
 
           <HuiButtonPanel>
-            <HuiButton
-              appearance="primary"
-              onClick={() => {
-                dialog.openDialog({
-                  content: t.confirmCancelMsg,
-                  primaryButton: { action: () => {}, label: t.yes },
-                  title: t.confirmCancelTitle,
-                });
-              }}
-            >
-              Dialog
-            </HuiButton>
-            <HuiButton
-              appearance="primary"
-              onClick={() => {
-                spinner.show('Loading....');
-                setTimeout(() => {
-                  spinner.hide();
-                }, 2000);
-              }}
-            >
-              Spinner
-            </HuiButton>
-            <HuiButton
-              appearance="secondary"
-              onClick={() => {
-                toast.success('Operation completed successfully!');
-              }}
-            >
-              Toast Success
-            </HuiButton>
-            <HuiButton
-              appearance="secondary"
-              onClick={() => {
-                toast.error('Failed to save changes.', 'Dismiss');
-              }}
-            >
-              Toast Error
-            </HuiButton>
+            <HuiTooltip message="Opens a confirmation dialog (hover-triggered tooltip).">
+              <HuiButton
+                appearance="primary"
+                onClick={() => {
+                  dialog.openDialog({
+                    content: t.confirmCancelMsg,
+                    primaryButton: { action: () => {}, label: t.yes },
+                    title: t.confirmCancelTitle,
+                  });
+                }}
+              >
+                Dialog
+              </HuiButton>
+            </HuiTooltip>
+            <HuiTooltip message="Shows a loading spinner for 2 seconds (hover-triggered tooltip).">
+              <HuiButton
+                appearance="primary"
+                onClick={() => {
+                  spinner.show('Loading....');
+                  setTimeout(() => {
+                    spinner.hide();
+                  }, 2000);
+                }}
+              >
+                Spinner
+              </HuiButton>
+            </HuiTooltip>
+            <HuiTooltip message="Shows a success toast (click-triggered tooltip).">
+              <HuiButton
+                appearance="secondary"
+                onClick={() => {
+                  toast.success('Operation completed successfully!');
+                }}
+              >
+                Toast Success
+              </HuiButton>
+            </HuiTooltip>
+            <HuiTooltip message="Shows an error toast (click-triggered tooltip).">
+              <HuiButton
+                appearance="secondary"
+                onClick={() => {
+                  toast.error('Failed to save changes.', 'Dismiss');
+                }}
+              >
+                Toast Error
+              </HuiButton>
+            </HuiTooltip>
           </HuiButtonPanel>
         </div>
         <div>

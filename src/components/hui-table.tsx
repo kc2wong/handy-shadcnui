@@ -24,13 +24,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/shadcn/ui/table';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/shadcn/ui/tooltip';
 import { useLogger } from '@/hooks/use-logger';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { template } from '@/lib/string-util';
 import { cn } from '@/lib/utils';
 
 import { HuiInputDropdown } from './hui-input-dropdown';
+import { HuiTooltip } from './hui-tooltip';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -177,29 +177,24 @@ const NavLink: React.FC<{
   label: string;
   onClick: () => void;
 }> = ({ disabled, icon, label, onClick }) => (
-  <Tooltip>
-    <TooltipTrigger
-      render={
-        <PaginationLink
-          aria-disabled={disabled}
-          aria-label={label}
-          className={cn(disabled && 'pointer-events-none opacity-50')}
-          href="#"
-          onClick={(e) => {
-            e.preventDefault();
-            if (!disabled) {
-              onClick();
-            }
-          }}
-          size="icon"
-          tabIndex={disabled ? -1 : undefined}
-        >
-          {icon}
-        </PaginationLink>
-      }
-    />
-    <TooltipContent>{label}</TooltipContent>
-  </Tooltip>
+  <HuiTooltip message={label}>
+    <PaginationLink
+      aria-disabled={disabled}
+      aria-label={label}
+      className={cn(disabled && 'pointer-events-none opacity-50')}
+      href="#"
+      onClick={(e) => {
+        e.preventDefault();
+        if (!disabled) {
+          onClick();
+        }
+      }}
+      size="icon"
+      tabIndex={disabled ? -1 : undefined}
+    >
+      {icon}
+    </PaginationLink>
+  </HuiTooltip>
 );
 
 const PaginationBar: React.FC<PaginationBarProps> = ({

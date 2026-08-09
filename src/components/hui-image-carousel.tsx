@@ -10,8 +10,9 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from '@/components/shadcn/ui/carousel';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/shadcn/ui/tooltip';
 import { cn } from '@/lib/utils';
+
+import { HuiTooltip } from './hui-tooltip';
 
 /** Props for HuiImageCarousel. */
 type HuiImageCarouselProps = {
@@ -78,49 +79,34 @@ const HuiImageCarousel: React.FC<HuiImageCarouselProps> = ({
               </CarouselItem>
             ))}
           </CarouselContent>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CarouselPrevious
-                  aria-label={prevLabel}
-                  className="left-2"
-                  onClick={() => api?.scrollPrev()}
-                />
-              }
+          <HuiTooltip message={prevLabel}>
+            <CarouselPrevious
+              aria-label={prevLabel}
+              className="left-2"
+              onClick={() => api?.scrollPrev()}
             />
-            <TooltipContent>{prevLabel}</TooltipContent>
-          </Tooltip>
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <CarouselNext
-                  aria-label={nextLabel}
-                  className="right-2"
-                  onClick={() => api?.scrollNext()}
-                />
-              }
+          </HuiTooltip>
+          <HuiTooltip message={nextLabel}>
+            <CarouselNext
+              aria-label={nextLabel}
+              className="right-2"
+              onClick={() => api?.scrollNext()}
             />
-            <TooltipContent>{nextLabel}</TooltipContent>
-          </Tooltip>
+          </HuiTooltip>
         </div>
 
         <div className="mt-3 flex items-center justify-center gap-3">
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Button
-                  aria-label={autoplayLabel}
-                  aria-pressed={isPlaying}
-                  onClick={() => setIsPlaying((playing) => !playing)}
-                  size="icon-sm"
-                  variant="ghost"
-                >
-                  {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-                </Button>
-              }
-            />
-            <TooltipContent>{autoplayLabel}</TooltipContent>
-          </Tooltip>
+          <HuiTooltip message={autoplayLabel}>
+            <Button
+              aria-label={autoplayLabel}
+              aria-pressed={isPlaying}
+              onClick={() => setIsPlaying((playing) => !playing)}
+              size="icon-sm"
+              variant="ghost"
+            >
+              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            </Button>
+          </HuiTooltip>
           <div className="flex items-center gap-1.5">
             {images.map((_, index) => (
               <button
