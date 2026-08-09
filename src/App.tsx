@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { HandyShadcnUiProvider } from '@/providers/handy-shadcn-ui-provider';
 
 import { HuiCheckbox } from './components/hui-checkbox';
+import { HuiImageCarousel } from './components/hui-image-carousel';
 import { HuiInputDate } from './components/hui-input-date';
 import { HuiInputDropdown, type HuiInputDropdownOption } from './components/hui-input-dropdown';
 import { HuiInputGroup } from './components/hui-input-group';
@@ -222,6 +223,12 @@ const workRecords: WorkRecord[] = [
   },
 ];
 
+const profileImages = [
+  'https://picsum.photos/seed/profile-hk1/800/320',
+  'https://picsum.photos/seed/profile-hk2/800/320',
+  'https://picsum.photos/seed/profile-hk3/800/320',
+];
+
 function MainContent() {
   const t = LABELS['en'];
   const dialog = useDialog();
@@ -374,6 +381,16 @@ function MainContent() {
         >
           <HuiTab name={t.personal} value="personal">
             <div className="mt-4 flex flex-col gap-4">
+              <div>
+                <HuiImageCarousel
+                  images={profileImages}
+                  langLabel={{
+                    autoplay: t.carouselAutoplay,
+                    next: t.carouselNext,
+                    previous: t.carouselPrev,
+                  }}
+                />
+              </div>
               <div>
                 <HuiInputText
                   hint={t.fullNameHint}
