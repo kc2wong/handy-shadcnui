@@ -27,7 +27,9 @@ const HuiButtonPanel: React.FC<HuiButtonPanelProps> = ({
         'flex gap-4',
 
         // Responsive direction logic (isMobile ? styles.column : styles.row)
-        isMobile ? 'flex-col items-stretch' : 'flex-row',
+        // [&_button]: also stretches buttons wrapped in HuiTooltip's own (inline-flex) span,
+        // since align-items:stretch alone only stretches that wrapper, not the button inside it.
+        isMobile ? 'flex-col items-stretch [&_button]:w-full [&>*]:w-full' : 'flex-row',
 
         // Alignment logic (alignItems === 'left' ? styles.left : styles.right)
         alignItems === 'left' ? 'justify-start' : 'justify-end',
