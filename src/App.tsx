@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { HuiButton } from '@/components/hui-button';
 import { HuiButtonPanel } from '@/components/hui-button-panel';
+import { useBreadcrumb } from '@/hooks/use-breadcrumb';
 import { useDialog } from '@/hooks/use-dialog';
 import { useSpinner } from '@/hooks/use-spinner';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { HandyShadcnUiProvider } from '@/providers/handy-shadcn-ui-provider';
 
+import { HuiBreadcrumb } from './components/hui-breadcrumb';
 import { HuiCheckbox } from './components/hui-checkbox';
 import { HuiImageCarousel } from './components/hui-image-carousel';
 import { HuiInputDate } from './components/hui-input-date';
@@ -28,6 +30,7 @@ import { useTheme } from './hooks/use-theme';
 
 const LABELS = {
   en: {
+    main: 'Main',
     pageTitle: 'Employee Profile',
     // Settings
     theme: 'Theme',
@@ -102,6 +105,7 @@ const LABELS = {
     yes: 'Yes',
   },
   'zh-TW': {
+    main: '主目錄',
     pageTitle: '員工個人資料',
     // Settings
     theme: '主題',
@@ -236,7 +240,22 @@ function MainContent() {
   const theme = useTheme();
   const spinner = useSpinner();
   const toast = useToast();
+  const breadcrumb = useBreadcrumb();
   const [activeTab, setActiveTab] = useState<'personal' | 'employment' | 'workRecords'>('personal');
+
+  useEffect(() => {
+    const tabLabels: Record<string, string> = {
+      employment: t.employment,
+      personal: t.personal,
+      workRecords: t.workRecords,
+    };
+
+    breadcrumb.start({ label: () => t.main, tag: 'main' });
+    breadcrumb.append({ label: () => t.pageTitle, tag: 'root' });
+    breadcrumb.append({ label: () => tabLabels[activeTab] ?? activeTab, tag: activeTab });
+    // breadcrumb's start/append are recreated every render — only re-sync when the tab changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab]);
 
   const [formData, setFormData] = useState({
     fullName: null as string | null,
@@ -382,6 +401,7 @@ function MainContent() {
             onChange={set('receiveNotifications')}
           />
         </div>
+        <HuiBreadcrumb />
         <h2 className="font-medium">{t.pageTitle}</h2>
 
         <HuiTabList<'personal' | 'employment' | 'workRecords'>

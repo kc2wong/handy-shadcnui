@@ -7,6 +7,7 @@ import {
   type HandyShadcnUiConfig,
 } from '@/contexts/handy-shadcn-ui-context';
 
+import { BreadcrumbProvider } from './breadcrumb-provider';
 import { DialogProvider } from './dialog-provider';
 import { SpinnerProvider } from './spinner-provider';
 import { ToastProvider } from './toast-provider';
@@ -220,7 +221,9 @@ const HandyShadcnUiProvider = ({
     >
       <SpinnerProvider config={component?.spinner}>
         <DialogProvider>
-          <ToastProvider config={component?.toast}>{children}</ToastProvider>
+          <ToastProvider config={component?.toast}>
+            <BreadcrumbProvider>{children}</BreadcrumbProvider>
+          </ToastProvider>
         </DialogProvider>
       </SpinnerProvider>
     </HandyShadcnUiContext.Provider>
