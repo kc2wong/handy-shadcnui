@@ -42,7 +42,7 @@ const HuiCheckbox: React.FC<HuiCheckboxProps> = (props) => {
   };
 
   return (
-    <FieldGroup className="size-auto">
+    <FieldGroup>
       <Field className="flex items-center gap-4" orientation="horizontal">
         <Checkbox
           checked={checked}

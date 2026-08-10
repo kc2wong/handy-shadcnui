@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { HuiButton } from '@/components/hui-button';
 import { HuiButtonPanel } from '@/components/hui-button-panel';
+import { HuiDivider } from '@/components/hui-divider';
 import { useBreadcrumb } from '@/hooks/use-breadcrumb';
 import { useDialog } from '@/hooks/use-dialog';
 import { useSpinner } from '@/hooks/use-spinner';
@@ -37,7 +38,6 @@ const LABELS = {
     lightTheme: 'Light',
     darkTheme: 'Dark',
     kidsTheme: 'Kids',
-    mobileView: 'Mobile View',
     // Tabs
     personal: 'Personal',
     employment: 'Employment',
@@ -99,7 +99,9 @@ const LABELS = {
     languages: ['English', '繁體中文'] as string[],
     // Buttons
     cancel: 'Cancel',
+    cancelHint: 'Discard your changes',
     save: 'Save',
+    saveHint: 'Save your changes',
     confirmCancelTitle: 'Confirm Cancel',
     confirmCancelMsg: 'Are you sure you want to discard your changes?',
     yes: 'Yes',
@@ -112,7 +114,6 @@ const LABELS = {
     lightTheme: '淺色',
     darkTheme: '深色',
     kidsTheme: '兒童',
-    mobileView: '手機視圖',
     // Tabs
     personal: '個人資料',
     employment: '職業資訊',
@@ -175,12 +176,16 @@ const LABELS = {
     languages: ['English', '繁體中文'] as string[],
     // Buttons
     cancel: '取消',
+    cancelHint: '捨棄所做的更改',
     save: '儲存',
+    saveHint: '儲存所做的更改',
     confirmCancelTitle: '確認取消',
     confirmCancelMsg: '您確定要捨棄所做的更改嗎？',
     yes: '確定',
   },
 } as const;
+
+type Lang = keyof typeof LABELS;
 
 type WorkRecord = {
   id: string;
@@ -235,7 +240,8 @@ const profileImages = [
 ];
 
 function MainContent() {
-  const t = LABELS['en'];
+  const [lang, setLang] = useState<Lang>('en');
+  const t = LABELS[lang];
   const dialog = useDialog();
   const theme = useTheme();
   const spinner = useSpinner();
@@ -253,9 +259,9 @@ function MainContent() {
     breadcrumb.start({ label: () => t.main, tag: 'main' });
     breadcrumb.append({ label: () => t.pageTitle, tag: 'root' });
     breadcrumb.append({ label: () => tabLabels[activeTab] ?? activeTab, tag: activeTab });
-    // breadcrumb's start/append are recreated every render — only re-sync when the tab changes.
+    // breadcrumb's start/append are recreated every render — only re-sync when lang/tab change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab]);
+  }, [lang, activeTab]);
 
   const [formData, setFormData] = useState({
     fullName: null as string | null,
@@ -317,92 +323,32 @@ function MainContent() {
   return (
     <div className="flex min-h-svh justify-center p-6">
       <div className="flex w-full max-w-3xl min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-
-          {/* Settings bar */}
-          <div style={{ paddingTop: 20, paddingBottom: 20 }}>
-            <HuiRadioGroup
-              label={t.theme}
-              labelWidth="half"
-              layout="horizontal"
-              noMessage
-              onChange={(data) => theme.switchTheme(data as ThemeType)}
-              value={theme.currentTheme}
-            >
-              <HuiRadio label={t.lightTheme} value="light" />
-              <HuiRadio label={t.darkTheme} value="dark" />
-            </HuiRadioGroup>
-          </div>
-
-          <HuiButtonPanel>
-            <HuiTooltip text="Opens a confirmation dialog (hover-triggered tooltip).">
-              <HuiButton
-                appearance="primary"
-                onClick={() => {
-                  dialog.openDialog({
-                    content: t.confirmCancelMsg,
-                    primaryButton: { action: () => {}, label: t.yes },
-                    title: t.confirmCancelTitle,
-                  });
-                }}
-              >
-                Dialog
-              </HuiButton>
-            </HuiTooltip>
-            <HuiTooltip text="Shows a loading spinner for 2 seconds (hover-triggered tooltip).">
-              <HuiButton
-                appearance="primary"
-                onClick={() => {
-                  spinner.show('Loading....');
-                  setTimeout(() => {
-                    spinner.hide();
-                  }, 2000);
-                }}
-              >
-                Spinner
-              </HuiButton>
-            </HuiTooltip>
-            <HuiTooltip text="Shows a success toast (click-triggered tooltip).">
-              <HuiButton
-                appearance="secondary"
-                onClick={() => {
-                  toast.success('Operation completed successfully!');
-                }}
-              >
-                Toast Success
-              </HuiButton>
-            </HuiTooltip>
-            <HuiTooltip text="Shows an error toast (click-triggered tooltip).">
-              <HuiButton
-                appearance="secondary"
-                onClick={() => {
-                  toast.error('Failed to save changes.', 'Dismiss');
-                }}
-              >
-                Toast Error
-              </HuiButton>
-            </HuiTooltip>
-          </HuiButtonPanel>
-        </div>
-        <div>
-          <HuiSwitch
-            checked={formData.receiveNotifications}
-            label={t.receiveNotifications}
-            onChange={set('receiveNotifications')}
-          />
-        </div>
-        <div>
-          <HuiCheckbox
-            checked={formData.receiveNotifications}
-            label={t.receiveNotifications}
-            onChange={set('receiveNotifications')}
-          />
-        </div>
         <HuiBreadcrumb />
-        <h2 className="font-medium">{t.pageTitle}</h2>
+
+        <h2 className="text-2xl font-semibold text-primary">{t.pageTitle}</h2>
+
+        {/* Settings bar */}
+        <div className="flex w-full flex-col items-start gap-4 rounded-md bg-muted/40 p-3">
+          <HuiRadioGroup
+            label={t.theme}
+            layout="vertical"
+            noMessage
+            onChange={(data) => theme.switchTheme(data as ThemeType)}
+            value={theme.currentTheme}
+          >
+            <HuiRadio label={t.lightTheme} value="light" />
+            <HuiRadio label={t.darkTheme} value="dark" />
+            <HuiRadio label={t.kidsTheme} value="custom" />
+          </HuiRadioGroup>
+
+          <HuiSwitch
+            checked={lang === 'zh-TW'}
+            label="EN / 繁中"
+            onChange={(checked) => setLang(checked ? 'zh-TW' : 'en')}
+          />
+        </div>
+
+        <HuiDivider />
 
         <HuiTabList<'personal' | 'employment' | 'workRecords'>
           onTabSelect={(data) => setActiveTab(data.value)}
@@ -431,21 +377,63 @@ function MainContent() {
                 />
               </div>
               <div>
-                <HuiInputDate
-                  label={t.birthDate}
-                  onChange={(d) => setFormData((prev) => ({ ...prev, birthDate: d ?? null }))}
-                  placeholder={t.birthDate}
-                  value={formData.birthDate}
+                <HuiInputMultiLangText
+                  label={t.jobTitle}
+                  langLabel={{ languages: t.languages }}
+                  onChange={set('jobTitle')}
+                  placeholder={t.jobTitle}
+                  value={formData.jobTitle}
                 />
               </div>
               <div>
-                <HuiInputNumber
-                  label={t.age}
-                  max={120}
-                  min={0}
-                  onChange={set('age')}
-                  step={1}
-                  value={formData.age}
+                <HuiRadioGroup
+                  label={t.gender}
+                  labelWidth="quarter"
+                  layout="horizontal"
+                  onChange={(value) => {
+                    setFormData((prev) => ({ ...prev, gender: value }));
+                  }}
+                  required
+                  value={formData.gender}
+                >
+                  <HuiRadio label={t.male} value="male" />
+                  <HuiRadio label={t.female} value="female" />
+                  <HuiRadio label={t.other} value="other" />
+                </HuiRadioGroup>
+              </div>
+              <div>
+                <HuiInputGroup
+                  items={[
+                    {
+                      element: (
+                        <HuiInputDate
+                          label={t.birthDate}
+                          onChange={(d) =>
+                            setFormData((prev) => ({ ...prev, birthDate: d ?? null }))
+                          }
+                          placeholder={t.birthDate}
+                          value={formData.birthDate}
+                        />
+                      ),
+                      weight: 2,
+                    },
+                    {
+                      element: (
+                        <HuiInputNumber
+                          allowNegative={false}
+                          label={t.age}
+                          max={120}
+                          min={16}
+                          onChange={set('age')}
+                          placeholder={t.age}
+                          precision={0}
+                          value={formData.age}
+                        />
+                      ),
+                      weight: 1,
+                    },
+                  ]}
+                  label={`${t.birthDate} / ${t.age}`}
                 />
               </div>
               <div>
@@ -536,34 +524,8 @@ function MainContent() {
                   label={t.biography}
                   maxLength={300}
                   onChange={set('biography')}
-                  placeholder={t.biography}
                   value={formData.biography}
                 />
-              </div>
-              <div>
-                <HuiInputMultiLangText
-                  label={t.jobTitle}
-                  langLabel={{ languages: t.languages }}
-                  onChange={set('jobTitle')}
-                  placeholder={t.jobTitle}
-                  value={formData.jobTitle}
-                />
-              </div>
-              <div>
-                <HuiRadioGroup
-                  label={t.gender}
-                  labelWidth="third"
-                  layout="horizontal"
-                  onChange={(value) => {
-                    setFormData((prev) => ({ ...prev, gender: value }));
-                  }}
-                  required
-                  value={formData.gender}
-                >
-                  <HuiRadio label={t.male} value="male" />
-                  <HuiRadio label={t.female} value="female" />
-                  <HuiRadio label={t.other} value="other" />
-                </HuiRadioGroup>
               </div>
             </div>
           </HuiTab>
@@ -589,34 +551,29 @@ function MainContent() {
                 />
               </div>
               <div>
-                <HuiInputDate
-                  label={t.joinDate}
-                  onChange={(d) => setFormData((prev) => ({ ...prev, joinDate: d ?? null }))}
-                  placeholder={t.joinDate}
-                  value={formData.joinDate}
-                />
-              </div>
-              <div>
                 <HuiInputNumber
-                  formatter={(v) => v.toLocaleString()}
+                  allowNegative={false}
+                  formatter={(v) => `$ ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`}
                   label={t.currentSalary}
+                  min={0}
                   onChange={set('currentSalary')}
                   placeholder={t.currentSalary}
+                  precision={0}
+                  step={1000}
                   value={formData.currentSalary}
                 />
               </div>
               <div>
                 <HuiInputGroup
+                  hint="Annual salary expectation"
                   items={[
                     {
                       element: (
                         <HuiInputNumber
-                          formatter={(v) =>
-                            `$ ${v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`
-                          }
-                          label={t.salaryFrom}
+                          allowNegative={false}
                           onChange={set('salaryFrom')}
-                          step={1000}
+                          placeholder={t.salaryFrom}
+                          precision={0}
                           value={formData.salaryFrom}
                         />
                       ),
@@ -624,14 +581,25 @@ function MainContent() {
                     {
                       element: (
                         <HuiInputNumber
-                          label={t.salaryTo}
+                          allowNegative={false}
                           onChange={set('salaryTo')}
+                          placeholder={t.salaryTo}
+                          precision={0}
                           value={formData.salaryTo}
                         />
                       ),
                     },
                   ]}
                   label={t.expectedSalary}
+                />
+              </div>
+              <div>
+                <HuiInputDate
+                  label={t.joinDate}
+                  onChange={(d) => setFormData((prev) => ({ ...prev, joinDate: d ?? null }))}
+                  placeholder={t.joinDate}
+                  required
+                  value={formData.joinDate}
                 />
               </div>
               <div>
@@ -666,6 +634,13 @@ function MainContent() {
                   checked={formData.agreeTerms}
                   label={t.agreeTerms}
                   onChange={set('agreeTerms')}
+                />
+              </div>
+              <div>
+                <HuiSwitch
+                  checked={formData.receiveNotifications}
+                  label={t.receiveNotifications}
+                  onChange={set('receiveNotifications')}
                 />
               </div>
             </div>
@@ -719,6 +694,40 @@ function MainContent() {
             </div>
           </HuiTab>
         </HuiTabList>
+
+        <HuiDivider />
+
+        {/* Action buttons */}
+        <HuiButtonPanel alignItems="right">
+          <HuiTooltip text={t.cancelHint}>
+            <HuiButton
+              appearance="secondary"
+              onClick={() => {
+                dialog.openDialog({
+                  content: t.confirmCancelMsg,
+                  primaryButton: { action: () => {}, label: t.yes },
+                  title: t.confirmCancelTitle,
+                });
+              }}
+            >
+              {t.cancel}
+            </HuiButton>
+          </HuiTooltip>
+          <HuiTooltip text={t.saveHint}>
+            <HuiButton
+              appearance="primary"
+              onClick={() => {
+                spinner.show();
+                setTimeout(() => {
+                  spinner.hide();
+                  toast.success('Profile saved successfully!');
+                }, 1500);
+              }}
+            >
+              {t.save}
+            </HuiButton>
+          </HuiTooltip>
+        </HuiButtonPanel>
       </div>
     </div>
   );

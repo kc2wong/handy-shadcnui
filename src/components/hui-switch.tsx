@@ -39,7 +39,7 @@ const HuiSwitch: React.FC<HuiSwitchProps> = ({
   };
 
   return (
-    <FieldGroup className="size-auto">
+    <FieldGroup>
       <Field className="flex items-center gap-4" orientation="horizontal">
         <ShadcnSwitch
           checked={checked}
