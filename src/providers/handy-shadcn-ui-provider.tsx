@@ -195,7 +195,9 @@ const HandyShadcnUiProvider = ({
     };
   }, [defaultTheme, storageKey]);
 
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const [timeZone, setTimeZone] = useState<string>(
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone
+  );
 
   const logMessage = useCallback(
     (message: string, level: LoggingLevel = 'info') => {
@@ -215,6 +217,7 @@ const HandyShadcnUiProvider = ({
         logMessage,
         mobileBreakpoint: resolvedBreakpoint,
         selectedTheme,
+        setTimeZone,
         switchTheme,
         timeZone,
       }}

@@ -23,6 +23,8 @@ export { useIsMobile } from './hooks/use-mobile';
 export { useLogger } from './hooks/use-logger';
 export { useSpinner } from './hooks/use-spinner';
 export { useTheme } from './hooks/use-theme';
+export { useTimeZone } from './hooks/use-time-zone';
+export type { LocalDate } from './hooks/use-time-zone';
 export { useToast } from './hooks/use-toast';
 
 // ─── Layout components ───────────────────────────────────────────────────────

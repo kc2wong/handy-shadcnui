@@ -47,13 +47,14 @@ type HandyShadcnUiConfig = {
   };
 };
 
-/** Context shape consumed by useTheme, useLogger, and useIsMobile. */
+/** Context shape consumed by useTheme, useLogger, useIsMobile, and useTimeZone. */
 type HandyShadcnUiContextType = {
   selectedTheme: ThemeType;
   switchTheme: (themeType: ThemeType) => void;
   mobileBreakpoint: number;
   // IANA timezone or UTC offset
   timeZone: string;
+  setTimeZone: (timeZone: string) => void;
   logMessage: (message: string, level?: LoggingLevel) => void;
 };
 
