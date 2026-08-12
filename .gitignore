@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# CLI-managed shadcn primitives — regenerated via `npm run shadcn:sync`, never hand-edited
+src/components/shadcn/ui/**
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

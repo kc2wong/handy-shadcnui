@@ -13,7 +13,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { HuiInputText, type HuiInputTextProps } from './hui-input-text';
-import { withInputField, type FieldLayoutProps } from './with-input-field';
+import { withInputField, type FieldLayoutProps, type InputAppearance } from './with-input-field';
 
 /** Holds text in up to three languages, mapped positionally to the slots in langLabel.languages. Null means the slot is unpopulated. */
 type MultiLangText = {
@@ -35,6 +35,10 @@ type BaseInputMultiLangTextProps = Omit<
   label: string;
   /** Language slot names shown in the drawer (up to 3). Fewer than 2 hides the translate icon. */
   langLabel?: { languages: string[] };
+  /** Content rendered inside the input, left-aligned (e.g. an icon). */
+  contentBefore?: React.ReactNode;
+  /** Visual style of the input box. Defaults to 'outline'. */
+  appearance?: InputAppearance;
   /** Custom CSS class for the input root. */
   className?: string;
   /** Custom CSS styles for the input root. */
@@ -127,22 +131,24 @@ const RawInputMultiLangText: React.FC<
           swipeDirection={isMobile ? 'down' : 'right'}
         >
           <DrawerContent
-            className={cn(isMobile ? '[--drawer-height:45vh]' : 'max-w-[60vw]')}
+            className={cn(!isMobile && 'max-w-[60vw]')}
             style={
-              isMobile ? undefined : ({ '--drawer-content-width': '24rem' } as React.CSSProperties)
+              isMobile
+                ? ({ '--drawer-content-max-height': '50vh' } as React.CSSProperties)
+                : ({ '--drawer-content-width': '24rem' } as React.CSSProperties)
             }
           >
-            <DrawerHeader className="flex flex-row items-center justify-between">
+            <DrawerHeader className="flex flex-row items-center justify-between px-6">
               <DrawerTitle>{drawerTitle}</DrawerTitle>
               <DrawerClose
                 render={
-                  <Button aria-label="Close" size="icon" variant="ghost">
+                  <Button aria-label="Close" className="-mr-2" size="icon" variant="ghost">
                     <X className="h-4 w-4" />
                   </Button>
                 }
               />
             </DrawerHeader>
-            <div className="flex flex-col gap-4 overflow-y-auto p-4">
+            <div className="flex flex-col gap-4 overflow-y-auto px-6 py-4">
               <TextComponent
                 disabled={disabled}
                 label={languages[0] || 'Lang One'}

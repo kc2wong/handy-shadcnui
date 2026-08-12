@@ -3,7 +3,12 @@ import * as React from 'react';
 import { Textarea } from '@/components/shadcn/ui/textarea';
 import { cn } from '@/lib/utils';
 
-import { withInputField, type FieldLayoutProps } from './with-input-field';
+import {
+  inputAppearanceClass,
+  withInputField,
+  type FieldLayoutProps,
+  type InputAppearance,
+} from './with-input-field';
 
 type BaseInputTextAreaProps = Omit<
   React.TextareaHTMLAttributes<HTMLTextAreaElement>,
@@ -11,6 +16,8 @@ type BaseInputTextAreaProps = Omit<
 > & {
   value: string | null;
   onChange: (value: string | null) => void;
+  /** Visual style of the textarea box. Defaults to 'outline'. */
+  appearance?: InputAppearance;
   /** Custom CSS class for the textarea root. */
   className?: string;
   /** Custom CSS styles for the textarea root. */
@@ -18,12 +25,12 @@ type BaseInputTextAreaProps = Omit<
 };
 
 const RawInputTextArea: React.FC<BaseInputTextAreaProps & { id?: string }> = (props) => {
-  const { value, onChange, className, style, rows = 4, ...rest } = props;
+  const { value, onChange, className, style, rows = 4, appearance, ...rest } = props;
 
   return (
     <Textarea
       {...rest}
-      className={cn('field-sizing-fixed', className)}
+      className={cn('field-sizing-fixed', inputAppearanceClass(appearance), className)}
       onChange={(ev) => onChange(ev.target.value ?? null)}
       rows={rows}
       style={style}

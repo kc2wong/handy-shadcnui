@@ -1,10 +1,15 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import * as React from 'react';
 
-import { Input } from '@/components/shadcn/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/ui/input-group';
 import { cn } from '@/lib/utils';
 
-import { withInputField, type FieldLayoutProps } from './with-input-field';
+import {
+  inputAppearanceClass,
+  withInputField,
+  type FieldLayoutProps,
+  type InputAppearance,
+} from './with-input-field';
 
 type Time = {
   hour: number;
@@ -24,6 +29,10 @@ type BaseInputTimeProps = Omit<
   withSeconds?: boolean;
   /** When true, incrementing past a segment boundary (e.g. 59m -> 0m) also advances the next segment. */
   cascadeCarry?: boolean;
+  /** Content rendered inside the input, left-aligned (e.g. an icon). Shares space with the AM/PM toggle. */
+  contentBefore?: React.ReactNode;
+  /** Visual style of the input box. Defaults to 'outline'. */
+  appearance?: InputAppearance;
   /** Custom CSS class for the input root. */
   className?: string;
   /** Custom CSS styles for the input root. */
@@ -107,6 +116,8 @@ const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => 
     className,
     style,
     id,
+    contentBefore,
+    appearance,
     ...rest
   } = props;
 
@@ -162,18 +173,36 @@ const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => 
     );
 
   return (
-    <div className={cn('relative', className)} style={style}>
-      <Input
+    <InputGroup className={cn(inputAppearanceClass(appearance), className)} style={style}>
+      {(contentBefore || showAmPm) && (
+        <InputGroupAddon className="gap-1.5">
+          {contentBefore}
+          {showAmPm && (
+            <span
+              className={cn(
+                'text-xs font-semibold select-none',
+                interactive
+                  ? 'cursor-pointer text-foreground'
+                  : 'cursor-default text-muted-foreground opacity-50'
+              )}
+              onClick={interactive ? handleAmPmToggle : undefined}
+              onMouseDown={interactive ? (e) => e.preventDefault() : undefined}
+            >
+              {isPm ? 'PM' : 'AM'}
+            </span>
+          )}
+        </InputGroupAddon>
+      )}
+      <InputGroupInput
         {...rest}
         ref={inputRef}
         autoComplete="off"
-        className={cn(showAmPm && 'pl-9', 'pr-8')}
         disabled={disabled}
         id={id}
         onBlur={handleBlur}
         onClick={handleClick}
         onFocus={handleFocus}
-        onKeyDown={(e) => {
+        onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
           if (e.key !== 'Tab') {
             e.preventDefault();
           }
@@ -183,21 +212,7 @@ const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => 
         type="text"
         value={formatTime(value, withSeconds, in24HourFormat)}
       />
-      {showAmPm && (
-        <span
-          className={cn(
-            'absolute inset-y-0 left-2.5 flex items-center text-xs font-semibold select-none',
-            interactive
-              ? 'cursor-pointer text-foreground'
-              : 'cursor-default text-muted-foreground opacity-50'
-          )}
-          onClick={interactive ? handleAmPmToggle : undefined}
-          onMouseDown={interactive ? (e) => e.preventDefault() : undefined}
-        >
-          {isPm ? 'PM' : 'AM'}
-        </span>
-      )}
-      <div className="absolute inset-y-0 right-2.5 flex flex-col items-center justify-center">
+      <InputGroupAddon align="inline-end" className="flex-col gap-0 py-0">
         <ChevronUp
           className={arrowClass(interactive)}
           onClick={() => handleArrow(1)}
@@ -208,8 +223,8 @@ const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => 
           onClick={() => handleArrow(-1)}
           onMouseDown={(e) => e.preventDefault()}
         />
-      </div>
-    </div>
+      </InputGroupAddon>
+    </InputGroup>
   );
 };
 

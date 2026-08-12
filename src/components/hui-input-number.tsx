@@ -1,10 +1,15 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import * as React from 'react';
 
-import { Input } from '@/components/shadcn/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/ui/input-group';
 import { cn } from '@/lib/utils';
 
-import { withInputField, type FieldLayoutProps } from './with-input-field';
+import {
+  inputAppearanceClass,
+  withInputField,
+  type FieldLayoutProps,
+  type InputAppearance,
+} from './with-input-field';
 
 /**
  * Base number input props. Providing step switches the field into spin-button mode: direct
@@ -21,6 +26,10 @@ type BaseInputNumberProps = Omit<
   allowNegative?: boolean;
   /** Formats the display value when unfocused. */
   formatter?: (value: number) => string;
+  /** Content rendered inside the input, left-aligned (e.g. an icon). */
+  contentBefore?: React.ReactNode;
+  /** Visual style of the input box. Defaults to 'outline'. */
+  appearance?: InputAppearance;
   /** Custom CSS class for the number input root. */
   className?: string;
   /** Custom CSS styles for the number input root. */
@@ -58,6 +67,8 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
     style,
     disabled,
     readOnly,
+    contentBefore,
+    appearance,
     ...rest
   } = props;
 
@@ -163,12 +174,12 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
       );
 
     return (
-      <div className={cn('relative', className)} style={style}>
-        <Input
+      <InputGroup className={cn(inputAppearanceClass(appearance), className)} style={style}>
+        {contentBefore && <InputGroupAddon>{contentBefore}</InputGroupAddon>}
+        <InputGroupInput
           {...rest}
-          className="pr-8"
           disabled={disabled}
-          onKeyDown={(e) => {
+          onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => {
             if (e.key !== 'Tab') {
               e.preventDefault();
             }
@@ -177,7 +188,7 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
           type="text"
           value={displayValue}
         />
-        <div className="absolute inset-y-0 right-2.5 flex flex-col items-center justify-center">
+        <InputGroupAddon align="inline-end" className="flex-col gap-0 py-0">
           <ChevronUp
             className={arrowClass(interactive)}
             onClick={() => handleStep(1)}
@@ -188,8 +199,8 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
             onClick={() => handleStep(-1)}
             onMouseDown={(e) => e.preventDefault()}
           />
-        </div>
-      </div>
+        </InputGroupAddon>
+      </InputGroup>
     );
   }
 
@@ -197,19 +208,20 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
     !isFocused && value !== null ? (formatter ? formatter(value) : value.toString()) : inputValue;
 
   return (
-    <Input
-      {...rest}
-      className={className}
-      disabled={disabled}
-      onBlur={handleBlur}
-      onChange={handleChange}
-      onFocus={handleFocus}
-      onKeyDown={handleKeyDown}
-      readOnly={readOnly}
-      style={style}
-      type="text"
-      value={displayValue}
-    />
+    <InputGroup className={cn(inputAppearanceClass(appearance), className)} style={style}>
+      {contentBefore && <InputGroupAddon>{contentBefore}</InputGroupAddon>}
+      <InputGroupInput
+        {...rest}
+        disabled={disabled}
+        onBlur={handleBlur}
+        onChange={handleChange}
+        onFocus={handleFocus}
+        onKeyDown={handleKeyDown}
+        readOnly={readOnly}
+        type="text"
+        value={displayValue}
+      />
+    </InputGroup>
   );
 };
 

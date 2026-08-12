@@ -55,7 +55,7 @@ export type { HuiTooltipProps } from './components/hui-tooltip';
 
 // ─── Input components ─────────────────────────────────────────────────────────
 export { withInputField } from './components/with-input-field';
-export type { FieldLayoutProps } from './components/with-input-field';
+export type { FieldLayoutProps, InputAppearance } from './components/with-input-field';
 
 export { HuiButton } from './components/hui-button';
 export type { HuiButtonProps } from './components/hui-button';

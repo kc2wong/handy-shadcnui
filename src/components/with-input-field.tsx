@@ -13,6 +13,24 @@ import { cn } from '@/lib/utils';
 
 import { HuiTooltip } from './hui-tooltip';
 
+/** Visual style of a Hui field's input box. Defaults to 'outline'. */
+type InputAppearance = 'outline' | 'underline';
+
+/**
+ * Class override for 'underline' appearance: no box, just a bottom border. 'outline' needs none.
+ * border-input (the shadcn default) is nearly invisible on its own without the rest of a full
+ * box outline, so this uses border-muted-foreground for real contrast; the various bg-input/*
+ * variants are also neutralized so dark mode doesn't still read as a filled box. Includes both
+ * disabled: (applied directly to a control like Textarea/SelectTrigger) and has-disabled: (applied
+ * to an InputGroup wrapping a disabled control) since this helper is used both ways.
+ */
+const inputAppearanceClass = (appearance: InputAppearance = 'outline') => {
+  if (appearance !== 'underline') {
+    return undefined;
+  }
+  return 'rounded-none border-0 border-b border-b-muted-foreground bg-transparent dark:bg-transparent dark:hover:bg-transparent disabled:bg-transparent dark:disabled:bg-transparent has-disabled:bg-transparent dark:has-disabled:bg-transparent';
+};
+
 /**
  * Common layout and labeling properties shared across all input components.
  */
@@ -155,5 +173,5 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean }>(
   return ComponentWithInputField;
 };
 
-export { withInputField };
-export type { FieldLayoutProps };
+export { withInputField, inputAppearanceClass };
+export type { FieldLayoutProps, InputAppearance };

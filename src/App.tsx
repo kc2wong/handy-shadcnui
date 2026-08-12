@@ -1,3 +1,4 @@
+import { MapPin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { HuiButton } from '@/components/hui-button';
@@ -486,6 +487,7 @@ function MainContent() {
                     {
                       element: (
                         <HuiInputText
+                          contentBefore={<MapPin className="h-4 w-4 text-muted-foreground" />}
                           onChange={set('city')}
                           placeholder={t.city}
                           value={formData.city}

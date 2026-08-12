@@ -289,20 +289,20 @@ const PaginationBar: React.FC<PaginationBarProps> = ({
       {/* Row 2 — page size */}
       <div className={cn('flex items-center gap-2', isMobile && 'justify-center')}>
         <span className="text-sm">{pageSizeLabel}</span>
-        <div className="w-20">
-          <HuiInputDropdown
-            className="text-sm"
-            label={null}
-            noMessage
-            onChange={(val) => {
-              if (val && !Array.isArray(val)) {
-                onPageChange(offset, Number(val));
-              }
-            }}
-            options={pageSizeOptions.map((psStr) => ({ text: psStr, value: psStr }))}
-            value={selectedOption}
-          />
-        </div>
+        <HuiInputDropdown
+          className="w-20 text-sm"
+          clearable={false}
+          label={null}
+          noMessage
+          onChange={(val) => {
+            if (val && !Array.isArray(val)) {
+              onPageChange(offset, Number(val));
+            }
+          }}
+          options={pageSizeOptions.map((psStr) => ({ text: psStr, value: psStr }))}
+          placeholder={pageSizeLabel}
+          value={selectedOption}
+        />
       </div>
     </div>
   );

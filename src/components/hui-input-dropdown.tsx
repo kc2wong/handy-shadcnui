@@ -1,8 +1,10 @@
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 import * as React from 'react';
 
+import { Button } from '@/components/shadcn/ui/button';
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
@@ -15,13 +17,20 @@ import {
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectSeparator,
   SelectTrigger,
   SelectValue,
 } from '@/components/shadcn/ui/select';
+import { Separator } from '@/components/shadcn/ui/separator';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
-import { withInputField, type FieldLayoutProps } from './with-input-field';
+import {
+  inputAppearanceClass,
+  withInputField,
+  type FieldLayoutProps,
+  type InputAppearance,
+} from './with-input-field';
 
 type HuiInputDropdownOption = {
   disabled?: boolean;
@@ -45,6 +54,8 @@ type BaseInputDropdownProps = {
   /** When true, the popup/drawer no longer accepts a new selection. Defaults to false. */
   readOnly?: boolean;
   disabled?: boolean;
+  /** Visual style of the dropdown box. Defaults to 'outline'. */
+  appearance?: InputAppearance;
   /** Custom CSS class for the dropdown root. */
   className?: string;
   /** Custom CSS styles for the dropdown root. */
@@ -104,7 +115,8 @@ const OptionRow: React.FC<{
   option: HuiInputDropdownOption;
   selected: boolean;
   onSelect: (value: string) => void;
-}> = ({ option, selected, onSelect }) => (
+  className?: string;
+}> = ({ option, selected, onSelect, className }) => (
   <div
     aria-disabled={option.disabled}
     aria-selected={selected}
@@ -113,7 +125,8 @@ const OptionRow: React.FC<{
       selected && 'bg-accent text-accent-foreground',
       option.disabled
         ? 'pointer-events-none opacity-50'
-        : 'hover:bg-accent hover:text-accent-foreground'
+        : 'hover:bg-accent hover:text-accent-foreground',
+      className
     )}
     onClick={() => onSelect(option.value)}
     role="option"
@@ -126,61 +139,74 @@ const OptionList: React.FC<{
   groupedOptions: GroupedOptions;
   selectedValues: string[];
   onSelect: (value: string) => void;
-}> = ({ groupedOptions, selectedValues, onSelect }) => (
-  <div className="flex flex-col gap-0.5" role="listbox">
-    {groupedOptions.ungrouped.map((option) => (
-      <OptionRow
-        key={option.value}
-        onSelect={onSelect}
-        option={option}
-        selected={selectedValues.includes(option.value)}
-      />
-    ))}
-    {Object.entries(groupedOptions.groups).map(([label, groupOptions]) => (
-      <div key={label}>
-        <div className="px-2 py-1.5 text-xs font-medium text-muted-foreground">{label}</div>
-        {groupOptions.map((option) => (
-          <OptionRow
-            key={option.value}
-            onSelect={onSelect}
-            option={option}
-            selected={selectedValues.includes(option.value)}
-          />
-        ))}
-      </div>
-    ))}
-  </div>
-);
+}> = ({ groupedOptions, selectedValues, onSelect }) => {
+  const groupEntries = Object.entries(groupedOptions.groups);
 
-const SelectOptionItems: React.FC<{ groupedOptions: GroupedOptions }> = ({ groupedOptions }) => (
-  <>
-    {groupedOptions.ungrouped.map((option) => (
-      <SelectItem
-        key={option.value}
-        className="pl-6"
-        disabled={option.disabled}
-        value={option.value}
-      >
-        {option.render ? option.render() : option.text}
-      </SelectItem>
-    ))}
-    {Object.entries(groupedOptions.groups).map(([label, groupOptions]) => (
-      <SelectGroup key={label}>
-        <SelectLabel>{label}</SelectLabel>
-        {groupOptions.map((option) => (
-          <SelectItem
-            key={option.value}
-            className="pl-6"
-            disabled={option.disabled}
-            value={option.value}
-          >
-            {option.render ? option.render() : option.text}
-          </SelectItem>
-        ))}
-      </SelectGroup>
-    ))}
-  </>
-);
+  return (
+    <div className="flex flex-col gap-0.5" role="listbox">
+      {groupedOptions.ungrouped.map((option) => (
+        <OptionRow
+          key={option.value}
+          onSelect={onSelect}
+          option={option}
+          selected={selectedValues.includes(option.value)}
+        />
+      ))}
+      {groupEntries.map(([label, groupOptions], index) => (
+        <React.Fragment key={label}>
+          {(index > 0 || groupedOptions.ungrouped.length > 0) && <Separator className="my-1" />}
+          <div className="px-4 py-1.5 text-xs font-medium text-muted-foreground">{label}</div>
+          {groupOptions.map((option) => (
+            <OptionRow
+              key={option.value}
+              className="pl-6"
+              onSelect={onSelect}
+              option={option}
+              selected={selectedValues.includes(option.value)}
+            />
+          ))}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+};
+
+const SelectOptionItems: React.FC<{ groupedOptions: GroupedOptions }> = ({ groupedOptions }) => {
+  const groupEntries = Object.entries(groupedOptions.groups);
+
+  return (
+    <>
+      {groupedOptions.ungrouped.map((option) => (
+        <SelectItem
+          key={option.value}
+          className="pl-6"
+          disabled={option.disabled}
+          value={option.value}
+        >
+          {option.render ? option.render() : option.text}
+        </SelectItem>
+      ))}
+      {groupEntries.map(([label, groupOptions], index) => (
+        <React.Fragment key={label}>
+          {(index > 0 || groupedOptions.ungrouped.length > 0) && <SelectSeparator />}
+          <SelectGroup>
+            <SelectLabel className="pl-6">{label}</SelectLabel>
+            {groupOptions.map((option) => (
+              <SelectItem
+                key={option.value}
+                className="pl-9"
+                disabled={option.disabled}
+                value={option.value}
+              >
+                {option.render ? option.render() : option.text}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </React.Fragment>
+      ))}
+    </>
+  );
+};
 
 // ─── Components ───────────────────────────────────────────────────────────────
 
@@ -200,6 +226,7 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
     readOnly = false,
     drawerTitle,
     id,
+    appearance,
   } = props;
 
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
@@ -226,7 +253,7 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
           render={
             <Input
               autoComplete="off"
-              className={cn('cursor-pointer pr-8', className)}
+              className={cn(inputAppearanceClass(appearance), 'cursor-pointer pr-8', className)}
               disabled={disabled}
               id={id}
               onKeyDown={(e) => e.preventDefault()}
@@ -243,13 +270,20 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
             disabled && 'opacity-50'
           )}
         />
-        <DrawerContent>
+        <DrawerContent style={{ '--drawer-content-max-height': '50vh' } as React.CSSProperties}>
           {drawerTitle && (
-            <DrawerHeader>
+            <DrawerHeader className="flex flex-row items-center justify-between px-6">
               <DrawerTitle>{drawerTitle}</DrawerTitle>
+              <DrawerClose
+                render={
+                  <Button aria-label="Close" className="-mr-2" size="icon" variant="ghost">
+                    <X className="h-4 w-4" />
+                  </Button>
+                }
+              />
             </DrawerHeader>
           )}
-          <div className="min-h-0 overflow-y-auto p-4">
+          <div className="min-h-0 overflow-y-auto px-6 py-4">
             <OptionList
               groupedOptions={groupedOptions}
               onSelect={handleOptionSelect}
@@ -276,6 +310,7 @@ const RawInputDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerT
     disabled,
     readOnly = false,
     id,
+    appearance,
   } = props;
 
   const isMobile = useIsMobile();
@@ -293,7 +328,11 @@ const RawInputDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerT
       readOnly={readOnly}
       value={value}
     >
-      <SelectTrigger className={cn('w-full', className)} id={id} style={style}>
+      <SelectTrigger
+        className={cn(inputAppearanceClass(appearance), 'w-full', className)}
+        id={id}
+        style={style}
+      >
         <SelectValue>
           {(val: string | string[] | null) => formatDisplayText(val, options, placeholder)}
         </SelectValue>

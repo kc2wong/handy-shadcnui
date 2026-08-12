@@ -2,10 +2,15 @@ import { Eye, EyeOff } from 'lucide-react';
 import React, { useState } from 'react';
 
 import { Button } from '@/components/shadcn/ui/button';
-import { Input } from '@/components/shadcn/ui/input';
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/ui/input-group';
 import { cn } from '@/lib/utils';
 
-import { withInputField, type FieldLayoutProps } from './with-input-field';
+import {
+  inputAppearanceClass,
+  withInputField,
+  type FieldLayoutProps,
+  type InputAppearance,
+} from './with-input-field';
 
 type BaseInputTextProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -14,8 +19,12 @@ type BaseInputTextProps = Omit<
   value: string | null;
   onChange: (value: string | null) => void;
   type?: 'text' | 'email' | 'password';
+  /** Content rendered inside the input, left-aligned (e.g. an icon). */
+  contentBefore?: React.ReactNode;
   /** Content rendered inside the input, right-aligned (e.g. an icon button). Ignored when type is 'password'. */
   contentAfter?: React.ReactNode;
+  /** Visual style of the input box. Defaults to 'outline'. */
+  appearance?: InputAppearance;
   /** Custom CSS class for the input root. */
   className?: string;
   /** Custom CSS styles for the input root. */
@@ -27,7 +36,17 @@ const RawInputText: React.FC<
     id?: string;
   }
 > = (props) => {
-  const { type = 'text', onChange, onKeyDown, className, style, contentAfter, ...rest } = props;
+  const {
+    type = 'text',
+    onChange,
+    onKeyDown,
+    className,
+    style,
+    contentBefore,
+    contentAfter,
+    appearance,
+    ...rest
+  } = props;
   const [showPassword, setShowPassword] = useState(false);
 
   // If type is email, block typing '@' if already present
@@ -68,19 +87,17 @@ const RawInputText: React.FC<
       : contentAfter;
 
   return (
-    <div className={cn('relative', className)} style={style}>
-      <Input
+    <InputGroup className={cn(inputAppearanceClass(appearance), className)} style={style}>
+      {contentBefore && <InputGroupAddon>{contentBefore}</InputGroupAddon>}
+      <InputGroupInput
         {...rest}
-        className={cn(trailingContent && 'pr-9')}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
         type={inputType}
         value={props.value ?? ''}
       />
-      {trailingContent && (
-        <div className="absolute inset-y-0 right-2.5 flex items-center">{trailingContent}</div>
-      )}
-    </div>
+      {trailingContent && <InputGroupAddon align="inline-end">{trailingContent}</InputGroupAddon>}
+    </InputGroup>
   );
 };
 
