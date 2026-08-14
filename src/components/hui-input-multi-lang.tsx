@@ -1,17 +1,11 @@
 import { Languages, X } from 'lucide-react';
 import * as React from 'react';
 
-import { Button } from '@/components/shadcn/ui/button';
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/components/shadcn/ui/drawer';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
+import { HuiIconButton } from './hui-button';
+import { HuiDrawer, HuiDrawerBody, HuiDrawerHeader } from './hui-drawer';
 import { HuiInputText, type HuiInputTextProps } from './hui-input-text';
 import { withInputField, type FieldLayoutProps, type InputAppearance } from './with-input-field';
 
@@ -125,58 +119,60 @@ const RawInputMultiLangText: React.FC<
         value={displayValue}
       />
       {showTranslate && (
-        <Drawer
+        <HuiDrawer
+          className="rounded-r-xl border-r"
           onOpenChange={setIsDrawerOpen}
           open={isDrawerOpen}
-          swipeDirection={isMobile ? 'down' : 'right'}
+          position="end"
+          style={
+            isMobile
+              ? ({
+                  '--drawer-content-max-height': '50vh',
+                  minHeight: '33vh',
+                } as React.CSSProperties)
+              : ({ '--drawer-content-width': '24rem' } as React.CSSProperties)
+          }
         >
-          <DrawerContent
-            className={cn(!isMobile && 'max-w-[60vw]')}
-            style={
-              isMobile
-                ? ({ '--drawer-content-max-height': '50vh' } as React.CSSProperties)
-                : ({ '--drawer-content-width': '24rem' } as React.CSSProperties)
-            }
-          >
-            <DrawerHeader className="flex flex-row items-center justify-between px-6">
-              <DrawerTitle>{drawerTitle}</DrawerTitle>
-              <DrawerClose
-                render={
-                  <Button aria-label="Close" className="-mr-2" size="icon" variant="ghost">
-                    <X className="h-4 w-4" />
-                  </Button>
-                }
+          <HuiDrawerHeader
+            action={
+              <HuiIconButton
+                aria-label="Close"
+                className="-mr-2"
+                icon={<X className="h-4 w-4" />}
+                onClick={() => setIsDrawerOpen(false)}
               />
-            </DrawerHeader>
-            <div className="flex flex-col gap-4 overflow-y-auto px-6 py-4">
+            }
+            className="px-6"
+            title={drawerTitle}
+          />
+          <HuiDrawerBody className="flex flex-col gap-4 px-6 py-4">
+            <TextComponent
+              disabled={disabled}
+              label={languages[0] || 'Lang One'}
+              onChange={(v) => handleFieldChange('valueInLangOne', v)}
+              readOnly={readOnly}
+              value={value?.valueInLangOne ?? null}
+            />
+            {languages[1] && (
               <TextComponent
                 disabled={disabled}
-                label={languages[0] || 'Lang One'}
-                onChange={(v) => handleFieldChange('valueInLangOne', v)}
+                label={languages[1]}
+                onChange={(v) => handleFieldChange('valueInLangTwo', v)}
                 readOnly={readOnly}
-                value={value?.valueInLangOne ?? null}
+                value={value?.valueInLangTwo ?? null}
               />
-              {languages[1] && (
-                <TextComponent
-                  disabled={disabled}
-                  label={languages[1]}
-                  onChange={(v) => handleFieldChange('valueInLangTwo', v)}
-                  readOnly={readOnly}
-                  value={value?.valueInLangTwo ?? null}
-                />
-              )}
-              {languages[2] && (
-                <TextComponent
-                  disabled={disabled}
-                  label={languages[2]}
-                  onChange={(v) => handleFieldChange('valueInLangThree', v)}
-                  readOnly={readOnly}
-                  value={value?.valueInLangThree ?? null}
-                />
-              )}
-            </div>
-          </DrawerContent>
-        </Drawer>
+            )}
+            {languages[2] && (
+              <TextComponent
+                disabled={disabled}
+                label={languages[2]}
+                onChange={(v) => handleFieldChange('valueInLangThree', v)}
+                readOnly={readOnly}
+                value={value?.valueInLangThree ?? null}
+              />
+            )}
+          </HuiDrawerBody>
+        </HuiDrawer>
       )}
     </>
   );

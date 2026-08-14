@@ -1,15 +1,6 @@
 import { ChevronDown, X } from 'lucide-react';
 import * as React from 'react';
 
-import { Button } from '@/components/shadcn/ui/button';
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/shadcn/ui/drawer';
 import { Input } from '@/components/shadcn/ui/input';
 import {
   Select,
@@ -25,6 +16,8 @@ import { Separator } from '@/components/shadcn/ui/separator';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
+import { HuiIconButton } from './hui-button';
+import { HuiDrawer, HuiDrawerHeader, HuiDrawerBody } from './hui-drawer';
 import {
   inputAppearanceClass,
   withInputField,
@@ -248,50 +241,52 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
 
   return (
     <div className={cn('relative', className)} style={style}>
-      <Drawer onOpenChange={setIsDrawerOpen} open={isDrawerOpen}>
-        <DrawerTrigger
-          render={
-            <Input
-              autoComplete="off"
-              className={cn(inputAppearanceClass(appearance), 'cursor-pointer pr-8', className)}
-              disabled={disabled}
-              id={id}
-              onKeyDown={(e) => e.preventDefault()}
-              placeholder={placeholder}
-              readOnly
-              type="text"
-              value={formatDisplayText(value, options)}
-            />
-          }
-        />
-        <ChevronDown
-          className={cn(
-            'pointer-events-none absolute inset-y-0 right-2.5 my-auto h-4 w-4 text-muted-foreground',
-            disabled && 'opacity-50'
-          )}
-        />
-        <DrawerContent style={{ '--drawer-content-max-height': '50vh' } as React.CSSProperties}>
-          {drawerTitle && (
-            <DrawerHeader className="flex flex-row items-center justify-between px-6">
-              <DrawerTitle>{drawerTitle}</DrawerTitle>
-              <DrawerClose
-                render={
-                  <Button aria-label="Close" className="-mr-2" size="icon" variant="ghost">
-                    <X className="h-4 w-4" />
-                  </Button>
-                }
+      <Input
+        autoComplete="off"
+        className={cn(inputAppearanceClass(appearance), 'cursor-pointer pr-8', className)}
+        disabled={disabled}
+        id={id}
+        onClick={() => setIsDrawerOpen(true)}
+        onKeyDown={(e) => e.preventDefault()}
+        placeholder={placeholder}
+        readOnly
+        type="text"
+        value={formatDisplayText(value, options)}
+      />
+      <ChevronDown
+        className={cn(
+          'pointer-events-none absolute inset-y-0 right-2.5 my-auto h-4 w-4 text-muted-foreground',
+          disabled && 'opacity-50'
+        )}
+      />
+      <HuiDrawer
+        onOpenChange={setIsDrawerOpen}
+        open={isDrawerOpen}
+        position="bottom"
+        style={{ '--drawer-content-max-height': '50vh' } as React.CSSProperties}
+      >
+        {drawerTitle && (
+          <HuiDrawerHeader
+            action={
+              <HuiIconButton
+                aria-label="Close"
+                className="-mr-2"
+                icon={<X className="h-4 w-4" />}
+                onClick={() => setIsDrawerOpen(false)}
               />
-            </DrawerHeader>
-          )}
-          <div className="min-h-0 overflow-y-auto px-6 py-4">
-            <OptionList
-              groupedOptions={groupedOptions}
-              onSelect={handleOptionSelect}
-              selectedValues={selectedValues}
-            />
-          </div>
-        </DrawerContent>
-      </Drawer>
+            }
+            className="px-6"
+            title={drawerTitle}
+          />
+        )}
+        <HuiDrawerBody className="px-6 py-4">
+          <OptionList
+            groupedOptions={groupedOptions}
+            onSelect={handleOptionSelect}
+            selectedValues={selectedValues}
+          />
+        </HuiDrawerBody>
+      </HuiDrawer>
     </div>
   );
 };

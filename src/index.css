@@ -3,6 +3,11 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+/* Tailwind's automatic content detection skips anything matched by .gitignore, which excludes
+   src/components/shadcn/ui/** (CLI-regenerated files) — force it back in so utility classes used
+   only inside those primitives (e.g. size-4, data-horizontal:*) still get generated. */
+@source "./components/shadcn/ui/**/*.tsx";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

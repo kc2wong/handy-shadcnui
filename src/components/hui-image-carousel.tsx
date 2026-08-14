@@ -1,7 +1,6 @@
 import { Pause, Play } from 'lucide-react';
 import * as React from 'react';
 
-import { Button } from '@/components/shadcn/ui/button';
 import {
   Carousel,
   CarouselContent,
@@ -12,6 +11,7 @@ import {
 } from '@/components/shadcn/ui/carousel';
 import { cn } from '@/lib/utils';
 
+import { HuiIconButton } from './hui-button';
 import { HuiTooltip } from './hui-tooltip';
 
 /** Props for HuiImageCarousel. */
@@ -97,15 +97,13 @@ const HuiImageCarousel: React.FC<HuiImageCarouselProps> = ({
 
         <div className="mt-3 flex items-center justify-center gap-3">
           <HuiTooltip text={autoplayLabel}>
-            <Button
+            <HuiIconButton
               aria-label={autoplayLabel}
               aria-pressed={isPlaying}
+              icon={isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
               onClick={() => setIsPlaying((playing) => !playing)}
-              size="icon-sm"
-              variant="ghost"
-            >
-              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            </Button>
+              size="small"
+            />
           </HuiTooltip>
           <div className="flex items-center gap-1.5">
             {images.map((_, index) => (

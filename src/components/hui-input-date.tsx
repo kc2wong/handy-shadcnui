@@ -2,21 +2,14 @@ import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
 import { CalendarIcon, X } from 'lucide-react';
 import * as React from 'react';
 
-import { Button } from '@/components/shadcn/ui/button';
 import { Calendar } from '@/components/shadcn/ui/calendar';
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerHeader,
-  DrawerTitle,
-  DrawerTrigger,
-} from '@/components/shadcn/ui/drawer';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/ui/input-group';
 import { Popover, PopoverTrigger } from '@/components/shadcn/ui/popover';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
+import { HuiIconButton } from './hui-button';
+import { HuiDrawer, HuiDrawerHeader, HuiDrawerBody } from './hui-drawer';
 import {
   inputAppearanceClass,
   withInputField,
@@ -155,25 +148,47 @@ const RawInputDate: React.FC<
     return (
       <InputGroup className={cn(inputAppearanceClass(appearance), className)} style={style}>
         {contentBefore && <InputGroupAddon>{contentBefore}</InputGroupAddon>}
-        <Drawer onOpenChange={handleOpenChange} open={open}>
-          <DrawerTrigger render={trigger} />
-          <DrawerTrigger disabled={disabled} render={icon} />
-          <DrawerContent style={{ '--drawer-content-max-height': '50vh' } as React.CSSProperties}>
-            {drawerTitle && (
-              <DrawerHeader className="flex flex-row items-center justify-between px-6">
-                <DrawerTitle>{drawerTitle}</DrawerTitle>
-                <DrawerClose
-                  render={
-                    <Button aria-label="Close" className="-mr-2" size="icon" variant="ghost">
-                      <X className="h-4 w-4" />
-                    </Button>
-                  }
+        <InputGroupInput
+          className="cursor-pointer"
+          disabled={disabled}
+          id={id}
+          onClick={() => setOpen(true)}
+          placeholder={placeholder}
+          readOnly
+          type="text"
+          value={formatter(value)}
+        />
+        <InputGroupAddon
+          align="inline-end"
+          className="cursor-pointer"
+          onClick={disabled ? undefined : () => setOpen(true)}
+        >
+          <CalendarIcon className={cn('h-4 w-4', disabled && 'opacity-50')} />
+        </InputGroupAddon>
+        <HuiDrawer
+          onOpenChange={setOpen}
+          open={open}
+          position="bottom"
+          style={{ '--drawer-content-height': '50vh' } as React.CSSProperties}
+        >
+          {drawerTitle && (
+            <HuiDrawerHeader
+              action={
+                <HuiIconButton
+                  aria-label="Close"
+                  className="-mr-2"
+                  icon={<X className="h-4 w-4" />}
+                  onClick={() => setOpen(false)}
                 />
-              </DrawerHeader>
-            )}
-            <div className="flex flex-1 justify-center overflow-y-auto px-6 py-4">{calendar}</div>
-          </DrawerContent>
-        </Drawer>
+              }
+              className="px-6"
+              title={drawerTitle}
+            />
+          )}
+          <HuiDrawerBody className="flex flex-col items-center px-6 py-4">
+            {calendar}
+          </HuiDrawerBody>
+        </HuiDrawer>
       </InputGroup>
     );
   }

@@ -1,10 +1,10 @@
 import { Eye, EyeOff } from 'lucide-react';
 import React, { useState } from 'react';
 
-import { Button } from '@/components/shadcn/ui/button';
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/ui/input-group';
 import { cn } from '@/lib/utils';
 
+import { HuiIconButton } from './hui-button';
 import {
   inputAppearanceClass,
   withInputField,
@@ -74,15 +74,13 @@ const RawInputText: React.FC<
   const trailingContent =
     type === 'password'
       ? hasValue && (
-          <Button
+          <HuiIconButton
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
             className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
+            icon={showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             onClick={togglePasswordVisibility}
-            size="icon"
             type="button"
-            variant="ghost"
-          >
-            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          </Button>
+          />
         )
       : contentAfter;
 
