@@ -112,8 +112,8 @@ export type { HuiTextProps, HuiTextType, HuiTextVariantProps } from './component
 export { withInputField } from './components/with-input-field';
 export type { FieldLayoutProps, InputAppearance } from './components/with-input-field';
 
-export { HuiButton } from './components/hui-button';
-export type { HuiButtonProps } from './components/hui-button';
+export { HuiButton, HuiIconButton } from './components/hui-button';
+export type { HuiButtonProps, HuiIconButtonProps } from './components/hui-button';
 
 export { HuiToggle } from './components/hui-toggle';
 export type { HuiToggleProps } from './components/hui-toggle';
