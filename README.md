@@ -14,13 +14,13 @@ A live demo of most of the components is available at [kc2wong.github.io/handy-s
 ## Commands
 
 ```bash
-npm run dev         # Start Vite dev server
-npm run build        # Type-check (tsc -b) then production build
-npm run build:lib    # Build a publishable library bundle (dist/)
-npm run typecheck    # Type-check only, no emit
-npm run lint          # ESLint over the whole repo
-npm run format        # Prettier --write on **/*.{ts,tsx}
-npm run shadcn:sync   # Regenerate src/components/shadcn/ui/** via the shadcn CLI
+yarn dev           # Start Vite dev server
+yarn build         # Type-check (tsc -b) then production build
+yarn build:lib     # Build a publishable library bundle (dist/)
+yarn typecheck     # Type-check only, no emit
+yarn lint          # ESLint over the whole repo
+yarn format        # Prettier --write on **/*.{ts,tsx}
+yarn shadcn:sync   # Regenerate src/components/shadcn/ui/** via the shadcn CLI
 ```
 
 `src/components/shadcn/ui/**` is gitignored and CLI-managed — never hand-edit it; run `shadcn:sync` to (re)generate it, then restart the dev server.
@@ -32,7 +32,7 @@ npm run shadcn:sync   # Regenerate src/components/shadcn/ui/** via the shadcn CL
 ### 1. Install
 
 ```bash
-npm install handy-shadcnui
+yarn add handy-shadcnui
 ```
 
 ### 2. Peer dependencies
@@ -40,10 +40,10 @@ npm install handy-shadcnui
 `react`, `react-dom`, and `@base-ui/react` are declared as `peerDependencies` — install them explicitly alongside `handy-shadcnui`:
 
 ```bash
-npm install react react-dom @base-ui/react
+yarn add react react-dom @base-ui/react
 ```
 
-They're peers rather than regular dependencies specifically so your app supplies a single shared copy of each — letting npm install its own nested copy risks two React (or two `@base-ui/react`) instances coexisting, which breaks context-based state (hooks throwing "context is missing" errors) since a provider from one copy isn't recognized by consumers using the other.
+They're peers rather than regular dependencies specifically so your app supplies a single shared copy of each — letting your package manager install its own nested copy risks two React (or two `@base-ui/react`) instances coexisting, which breaks context-based state (hooks throwing "context is missing" errors) since a provider from one copy isn't recognized by consumers using the other.
 
 Everything else `handy-shadcnui` needs (`lucide-react`, `date-fns`, `embla-carousel-react`, `react-day-picker`, `usehooks-ts`, `clsx`, `tailwind-merge`, `class-variance-authority`) is a regular dependency and installs automatically with it — no extra step. You'll also need `tailwindcss` itself for the next step, if your app doesn't already have it.
 

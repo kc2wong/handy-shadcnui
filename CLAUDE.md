@@ -5,12 +5,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm run dev         # Start Vite dev server
-npm run build       # Type-check (tsc -b) then production build
-npm run typecheck   # Type-check only, no emit
-npm run lint        # ESLint over the whole repo
-npm run format      # Prettier --write on **/*.{ts,tsx}
-npm run preview     # Preview the production build
+yarn dev         # Start Vite dev server
+yarn build       # Type-check (tsc -b) then production build
+yarn typecheck   # Type-check only, no emit
+yarn lint        # ESLint over the whole repo
+yarn format      # Prettier --write on **/*.{ts,tsx}
+yarn preview     # Preview the production build
 ```
 
 There is no test runner configured in this repo (no test script, no test files). Don't assume Jest/Vitest exists — check `package.json` before adding test tooling.
@@ -88,5 +88,5 @@ Tailwind v4 (CSS-first config, no `tailwind.config.js` — see `@theme inline` b
 
 ## Code style
 
-- No semicolons, double quotes, 2-space indent, print width 80 (enforced by Prettier — run `npm run format` rather than hand-formatting).
+- No semicolons, double quotes, 2-space indent, print width 80 (enforced by Prettier — run `yarn format` rather than hand-formatting).
 - `verbatimModuleSyntax` + `noUnusedLocals`/`noUnusedParameters` are on in `tsconfig.app.json` — use `import type { ... }` for type-only imports and remove unused bindings, or `tsc -b` will fail.
