@@ -19,7 +19,7 @@ Both `package-lock.json` and `yarn.lock` are present; check which is current bef
 
 ## What this project is
 
-`handy-shadcn` is a component library that re-implements a **Fluent UI–style API surface** on top of **shadcn/ui** primitives. Every public component is prefixed `Hui*` (Handy UI) and deliberately mirrors Fluent UI's prop names/shapes (e.g. `appearance="primary"`, imperative `useDialog()/useSpinner()/useToast()` handles) while internally rendering shadcn components. This is a migration/compatibility shim, not a shadcn wrapper for its own sake — when adding a new `Hui*` component, check what the equivalent Fluent UI component's API looks like and match it, then map its props onto the underlying shadcn primitive.
+`handy-shadcnui` is a component library that re-implements a **Fluent UI–style API surface** on top of **shadcn/ui** primitives. Every public component is prefixed `Hui*` (Handy UI) and deliberately mirrors Fluent UI's prop names/shapes (e.g. `appearance="primary"`, imperative `useDialog()/useSpinner()/useToast()` handles) while internally rendering shadcn components. This is a migration/compatibility shim, not a shadcn wrapper for its own sake — when adding a new `Hui*` component, check what the equivalent Fluent UI component's API looks like and match it, then map its props onto the underlying shadcn primitive.
 
 Component files use a `hui-<name>.tsx` naming convention (e.g. `hui-button.tsx`, `hui-input-text.tsx`, `hui-input-radio.tsx`); the exported component and its props type share the `Hui` prefix (`HuiButton`, `HuiInputTextProps`, ...). Follow this for new components: file `hui-xxx.tsx`, component `HuiXxx`, props `HuiXxxProps`.
 

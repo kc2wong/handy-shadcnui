@@ -23,20 +23,25 @@ export default defineConfig({
       fileName: (format) => `index.${format === 'es' ? 'js' : 'cjs'}`,
     },
     rollupOptions: {
-      external: [
-        'react',
-        'react/jsx-runtime',
-        'react-dom',
-        '@base-ui/react',
-        'usehooks-ts',
-        'date-fns',
-        'embla-carousel-react',
-        'react-day-picker',
-        'lucide-react',
-        'tailwind-merge',
-        'clsx',
-        'class-variance-authority',
-      ],
+      // Match bare specifiers AND their subpaths (e.g. '@base-ui/react/accordion') — a plain
+      // string list only matches exact ids, so subpath imports were silently bundled, pulling in
+      // @base-ui/react's internal CJS use-sync-external-store shim and breaking at runtime.
+      external: (id) => {
+        const externalPackages = [
+          'react',
+          'react-dom',
+          '@base-ui/react',
+          'usehooks-ts',
+          'date-fns',
+          'embla-carousel-react',
+          'react-day-picker',
+          'lucide-react',
+          'tailwind-merge',
+          'clsx',
+          'class-variance-authority',
+        ];
+        return externalPackages.some((pkg) => id === pkg || id.startsWith(`${pkg}/`));
+      },
     },
     sourcemap: true,
     outDir: 'dist',

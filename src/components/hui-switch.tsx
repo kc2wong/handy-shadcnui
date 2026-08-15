@@ -1,6 +1,6 @@
 import { useId } from 'react';
 
-import { Field, FieldGroup, FieldLabel } from '@/components/shadcn/ui/field';
+import { Field, FieldLabel } from '@/components/shadcn/ui/field';
 import { Switch as ShadcnSwitch } from '@/components/shadcn/ui/switch';
 
 // Define a pure, independent prop type without any Fluent UI imports
@@ -39,19 +39,17 @@ const HuiSwitch: React.FC<HuiSwitchProps> = ({
   };
 
   return (
-    <FieldGroup>
-      <Field className="flex items-center gap-4" orientation="horizontal">
-        <ShadcnSwitch
-          checked={checked}
-          className={className}
-          disabled={disabled}
-          id={id}
-          onCheckedChange={handleCheckedChange}
-          style={style}
-        />
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      </Field>
-    </FieldGroup>
+    <Field className="w-fit flex items-center gap-4" orientation="horizontal">
+      <ShadcnSwitch
+        checked={checked}
+        className={className}
+        disabled={disabled}
+        id={id}
+        onCheckedChange={handleCheckedChange}
+        style={style}
+      />
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+    </Field>
   );
 };
 

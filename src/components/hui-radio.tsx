@@ -27,7 +27,15 @@ const HuiRadio: React.FC<HuiRadioProps> = ({ value, label, disabled, className, 
 
   return (
     <div className={cn('flex items-center gap-2', className)}>
-      <RadioGroupItem disabled={disabled} id={inputId} value={value} />
+      {/* border-input is barely visible against the page background at this scale in both themes —
+          use a stronger, higher-contrast border for the unchecked state, matching HuiCheckbox. The
+          checked state already has strong contrast via its primary-colored fill, untouched here. */}
+      <RadioGroupItem
+        className="border-muted-foreground"
+        disabled={disabled}
+        id={inputId}
+        value={value}
+      />
       {label && <Label htmlFor={inputId}>{label}</Label>}
     </div>
   );

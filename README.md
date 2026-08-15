@@ -29,10 +29,43 @@ npm run shadcn:sync   # Regenerate src/components/shadcn/ui/** via the shadcn CL
 
 ## Setup
 
+### 1. Install
+
+```bash
+npm install handy-shadcnui
+```
+
+### 2. Peer dependencies
+
+`react`, `react-dom`, and `@base-ui/react` are declared as `peerDependencies` — install them explicitly alongside `handy-shadcnui`:
+
+```bash
+npm install react react-dom @base-ui/react
+```
+
+They're peers rather than regular dependencies specifically so your app supplies a single shared copy of each — letting npm install its own nested copy risks two React (or two `@base-ui/react`) instances coexisting, which breaks context-based state (hooks throwing "context is missing" errors) since a provider from one copy isn't recognized by consumers using the other.
+
+Everything else `handy-shadcnui` needs (`lucide-react`, `date-fns`, `embla-carousel-react`, `react-day-picker`, `usehooks-ts`, `clsx`, `tailwind-merge`, `class-variance-authority`) is a regular dependency and installs automatically with it — no extra step. You'll also need `tailwindcss` itself for the next step, if your app doesn't already have it.
+
+### 3. Tailwind CSS v4
+
+Every `Hui*` component is styled with Tailwind utility classes, not shipped CSS — the package contains no `.css` file. Your app needs its own Tailwind v4 setup that:
+
+- **Defines the design tokens** Hui components' classes resolve against (`--background`, `--foreground`, `--primary`, the `@theme inline` mapping, etc.). Copy the `@theme inline` block and the `:root` / `.dark` variable definitions from this repo's [`src/index.css`](src/index.css) as a starting point — Hui components assume the same shadcn/ui token set (`base-nova` style, `neutral` base color).
+- **Scans `handy-shadcnui` for utility classes.** Tailwind always excludes `node_modules` from its automatic class detection. Since `handy-shadcnui` ships compiled JS rather than source `.tsx`, any utility class referenced only inside a Hui component's compiled output — and never literally written in your own app's source — is silently skipped unless you add:
+
+  ```css
+  @source "../node_modules/handy-shadcnui/dist/index.js";
+  ```
+
+  (path relative to wherever your CSS entrypoint lives). Skipping this is the single most common cause of a Hui prop that "does nothing": the class name lands in the DOM correctly, but no matching CSS rule exists to render it. `labelWidth` on `HuiRadioGroup` (`w-1/4`, `w-1/3`, `w-1/2`) is a concrete example that depends on this.
+
+### 4. Provider
+
 Wrap your application in `HandyShadcnUiProvider` once at the root. All components and hooks must be descendants of this provider.
 
 ```tsx
-import { HandyShadcnUiProvider } from 'handy-shadcn';
+import { HandyShadcnUiProvider } from 'handy-shadcnui';
 
 function App() {
   return (
@@ -300,7 +333,7 @@ Date picker. Renders a popover calendar on desktop and a bottom-sheet drawer cal
 Time picker with up/down arrows that adjust the active `hh:mm[:ss]` segment. Direct typing is disabled.
 
 ```tsx
-import { HuiInputTime, HuiTime } from 'handy-shadcn';
+import { HuiInputTime, HuiTime } from 'handy-shadcnui';
 
 const [shiftStart, setShiftStart] = useState<HuiTime | null>(null);
 

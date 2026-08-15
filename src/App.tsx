@@ -85,7 +85,7 @@ const LABELS = {
     period: 'Period',
     status: 'Status',
     // Table pagination
-    tablePageSize: 'Rows:',
+    tablePageSize: 'Rows :',
     tableNoData: 'No data found',
     tablePageRange: '{{from}}–{{to}} of {{total}}',
     tableNext: 'Next',
@@ -162,7 +162,7 @@ const LABELS = {
     period: '時間',
     status: '狀態',
     // Table pagination
-    tablePageSize: '每頁行數：',
+    tablePageSize: '每頁行數 ：',
     tableNoData: '沒有資料',
     tablePageRange: '第 {{from}}–{{to}} 筆，共 {{total}} 筆',
     tableNext: '下一頁',

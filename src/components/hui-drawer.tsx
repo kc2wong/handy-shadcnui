@@ -9,6 +9,9 @@ import {
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
+/** Tracks whether the nearest HuiDrawer ancestor is 'inline' (no Dialog context) or 'overlay' (has one), so HuiDrawerHeader knows whether DrawerTitle's context-bound primitive is safe to use. */
+const HuiDrawerModeContext = React.createContext<'inline' | 'overlay'>('overlay');
+
 const sizeToPixels = (size: 'small' | 'medium' | 'large' | 'full'): string => {
   switch (size) {
     case 'medium':
@@ -78,19 +81,21 @@ const HuiDrawer: React.FC<HuiDrawerProps> = ({
       return null;
     }
     return (
-      <div
-        className={cn(
-          'flex h-full flex-col overflow-hidden bg-popover text-sm text-popover-foreground',
-          separator && (effectivePosition === 'end' ? 'border-l' : 'border-r'),
-          className
-        )}
-        style={{
-          width: effectivePosition === 'bottom' ? undefined : sizeToPixels(size),
-          ...style,
-        }}
-      >
-        {children}
-      </div>
+      <HuiDrawerModeContext.Provider value="inline">
+        <div
+          className={cn(
+            'flex h-full flex-col overflow-hidden bg-popover text-sm text-popover-foreground',
+            separator && (effectivePosition === 'end' ? 'border-l' : 'border-r'),
+            className
+          )}
+          style={{
+            width: effectivePosition === 'bottom' ? undefined : sizeToPixels(size),
+            ...style,
+          }}
+        >
+          {children}
+        </div>
+      </HuiDrawerModeContext.Provider>
     );
   }
 
@@ -103,17 +108,19 @@ const HuiDrawer: React.FC<HuiDrawerProps> = ({
       : ({ '--drawer-content-width': sizeToPixels(size) } as React.CSSProperties);
 
   return (
-    <ShadcnDrawer
-      modal={modalType !== 'non-modal'}
-      onOpenChange={(next) => onOpenChange(next)}
-      open={open}
-      showSwipeHandle={effectivePosition === 'bottom'}
-      swipeDirection={swipeDirection}
-    >
-      <DrawerContent className={className} style={{ ...sizeVars, ...style }}>
-        {children}
-      </DrawerContent>
-    </ShadcnDrawer>
+    <HuiDrawerModeContext.Provider value="overlay">
+      <ShadcnDrawer
+        modal={modalType !== 'non-modal'}
+        onOpenChange={(next) => onOpenChange(next)}
+        open={open}
+        showSwipeHandle={effectivePosition === 'bottom'}
+        swipeDirection={swipeDirection}
+      >
+        <DrawerContent className={className} style={{ ...sizeVars, ...style }}>
+          {children}
+        </DrawerContent>
+      </ShadcnDrawer>
+    </HuiDrawerModeContext.Provider>
   );
 };
 
@@ -130,12 +137,23 @@ type HuiDrawerHeaderProps = {
 
 /** Renders a title and action at the top of a HuiDrawer. */
 const HuiDrawerHeader: React.FC<HuiDrawerHeaderProps> = ({ title, action, className, style }) => {
+  const mode = React.useContext(HuiDrawerModeContext);
+  // DrawerTitle wraps a Dialog-context-bound primitive that throws when rendered outside an
+  // 'overlay' HuiDrawer's Dialog.Root (e.g. an 'inline' drawer used as a stacked side panel) —
+  // fall back to a plain heading with matching styling in that case.
+  const titleNode =
+    mode === 'inline' ? (
+      <h2 className="font-heading text-base font-medium text-foreground">{title}</h2>
+    ) : (
+      <DrawerTitle>{title}</DrawerTitle>
+    );
+
   return (
     <ShadcnDrawerHeader
       className={cn('flex-row items-center justify-between gap-2', className)}
       style={style}
     >
-      {title && <DrawerTitle>{title}</DrawerTitle>}
+      {title && titleNode}
       {action && <div className="shrink-0">{action}</div>}
     </ShadcnDrawerHeader>
   );

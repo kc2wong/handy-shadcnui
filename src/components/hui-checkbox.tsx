@@ -1,7 +1,8 @@
 import React, { useId } from 'react';
 
 import { Checkbox } from '@/components/shadcn/ui/checkbox';
-import { Field, FieldGroup, FieldLabel } from '@/components/shadcn/ui/field';
+import { Field, FieldLabel } from '@/components/shadcn/ui/field';
+import { cn } from '@/lib/utils';
 
 type CheckboxOnChangeData = boolean;
 
@@ -42,19 +43,20 @@ const HuiCheckbox: React.FC<HuiCheckboxProps> = (props) => {
   };
 
   return (
-    <FieldGroup>
-      <Field className="flex items-center gap-4" orientation="horizontal">
-        <Checkbox
-          checked={checked}
-          className={className}
-          disabled={disabled}
-          id={id}
-          onCheckedChange={handleCheckedChange}
-          style={style}
-        />
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      </Field>
-    </FieldGroup>
+    <Field className="w-fit flex items-center gap-4" orientation="horizontal">
+      <Checkbox
+        checked={checked}
+        // border-input is barely visible against the page background at checkbox scale (16px) in
+        // both themes — use a stronger, higher-contrast border for the unchecked state. The
+        // checked state already has strong contrast via its primary-colored fill, untouched here.
+        className={cn('border-muted-foreground', className)}
+        disabled={disabled}
+        id={id}
+        onCheckedChange={handleCheckedChange}
+        style={style}
+      />
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+    </Field>
   );
 };
 

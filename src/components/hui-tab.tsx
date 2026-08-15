@@ -87,7 +87,7 @@ const HuiTabList = <T extends HuiTabValue>(props: HuiTabListProps<T>) => {
         tabList
       )}
       {tabs.map((tab) => (
-        <TabsContent key={String(tab.value)} value={tab.value}>
+        <TabsContent key={String(tab.value)} className="mt-2 flex flex-col gap-6" value={tab.value}>
           {tab.props.children}
         </TabsContent>
       ))}

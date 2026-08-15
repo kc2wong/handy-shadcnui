@@ -288,7 +288,7 @@ const PaginationBar: React.FC<PaginationBarProps> = ({
       </div>
       {/* Row 2 — page size */}
       <div className={cn('flex items-center gap-2', isMobile && 'justify-center')}>
-        <span className="text-sm">{pageSizeLabel}</span>
+        <span className="text-sm whitespace-nowrap">{pageSizeLabel}</span>
         <HuiInputDropdown
           className="w-20 text-sm"
           clearable={false}

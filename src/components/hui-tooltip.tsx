@@ -61,6 +61,7 @@ const HuiTooltip: React.FC<HuiTooltipProps> = ({
     return (
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger
+          nativeButton={false}
           render={
             // Stop a parent <label> (e.g. a field's own label) from forwarding this click to its
             // associated control — that shifts focus away and closes the popover immediately.

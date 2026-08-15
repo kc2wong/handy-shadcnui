@@ -201,8 +201,8 @@ const RawInputDate: React.FC<
     >
       {contentBefore && <InputGroupAddon>{contentBefore}</InputGroupAddon>}
       <Popover onOpenChange={handleOpenChange} open={open}>
-        <PopoverTrigger render={trigger} />
-        <PopoverTrigger disabled={disabled} render={icon} />
+        <PopoverTrigger nativeButton={false} render={trigger} />
+        <PopoverTrigger disabled={disabled} nativeButton={false} render={icon} />
         <AnchoredPopoverContent anchor={groupRef} className="w-auto p-0">
           {calendar}
         </AnchoredPopoverContent>
