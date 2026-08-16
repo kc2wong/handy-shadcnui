@@ -43,7 +43,7 @@ const HuiCheckbox: React.FC<HuiCheckboxProps> = (props) => {
   };
 
   return (
-    <Field className="w-fit flex items-center gap-4" orientation="horizontal">
+    <Field className="flex w-fit items-center gap-4" orientation="horizontal">
       <Checkbox
         checked={checked}
         // border-input is barely visible against the page background at checkbox scale (16px) in

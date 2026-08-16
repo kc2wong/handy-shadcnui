@@ -145,11 +145,7 @@ type HuiMenuBarRadioItemProps = {
 };
 
 /** A single selectable entry inside a HuiMenuBarRadioGroup. */
-const HuiMenuBarRadioItem: React.FC<HuiMenuBarRadioItemProps> = ({
-  value,
-  disabled,
-  children,
-}) => {
+const HuiMenuBarRadioItem: React.FC<HuiMenuBarRadioItemProps> = ({ value, disabled, children }) => {
   return (
     <MenubarRadioItem disabled={disabled} value={value}>
       {children}

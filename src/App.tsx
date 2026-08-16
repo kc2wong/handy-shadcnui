@@ -449,6 +449,7 @@ function MainContent() {
               </div>
               <div>
                 <HuiInputText
+                  errorMessage="Oh no!"
                   label={t.password}
                   onChange={set('password')}
                   placeholder="••••••••"

@@ -39,7 +39,7 @@ const HuiSwitch: React.FC<HuiSwitchProps> = ({
   };
 
   return (
-    <Field className="w-fit flex items-center gap-4" orientation="horizontal">
+    <Field className="flex w-fit items-center gap-4" orientation="horizontal">
       <ShadcnSwitch
         checked={checked}
         className={className}

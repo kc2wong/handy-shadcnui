@@ -185,9 +185,7 @@ const RawInputDate: React.FC<
               title={drawerTitle}
             />
           )}
-          <HuiDrawerBody className="flex flex-col items-center px-6 py-4">
-            {calendar}
-          </HuiDrawerBody>
+          <HuiDrawerBody className="flex flex-col items-center px-6 py-4">{calendar}</HuiDrawerBody>
         </HuiDrawer>
       </InputGroup>
     );

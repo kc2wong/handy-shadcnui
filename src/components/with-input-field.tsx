@@ -79,7 +79,7 @@ const labelWidthClasses: Record<string, string> = {
  * @param WrappedComponent The base input component to be enhanced.
  * @returns A component enhanced with standard field layout behaviors.
  */
-const withInputField = <P extends { readOnly?: boolean; disabled?: boolean }>(
+const withInputField = <P extends { readOnly?: boolean; disabled?: boolean; id?: string }>(
   WrappedComponent: React.ComponentType<P>
 ) => {
   const ComponentWithInputField = (props: P & FieldLayoutProps & { onClear?: () => void }) => {
@@ -99,7 +99,12 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean }>(
     } = props;
 
     const isMobile = useIsMobile();
-    const inputId = React.useId();
+    const generatedId = React.useId();
+    // Respect an id already threaded down from an outer withInputField instance (e.g.
+    // HuiInputMultiLangText's visible field nested inside its own outer field wrapper) — otherwise
+    // this instance's own generated id would replace it, leaving the outer FieldLabel's htmlFor
+    // pointing at an id no element actually has. Only generate a fresh one when none was passed in.
+    const inputId = props.id ?? generatedId;
     const isHorizontal = layout === 'horizontal';
 
     const hasLabel = label !== null;
@@ -148,20 +153,22 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean }>(
           {!noMessage && (
             <div className="flex flex-row items-center justify-between gap-4">
               {errorMessage ? (
-                <FieldError className="pl-4">{errorMessage}</FieldError>
+                <FieldError className="pl-4 text-xs leading-snug">{errorMessage}</FieldError>
               ) : (
                 <FieldDescription
                   className={cn(
-                    'pl-4',
+                    'pl-4 text-xs leading-snug',
                     !infoMessage && 'invisible',
                     infoMessage && 'text-green-600'
                   )}
                 >
-                  {infoMessage ?? ' '}
+                  {infoMessage ?? ' '}
                 </FieldDescription>
               )}
               {additionalMessage && (
-                <FieldDescription className="shrink-0">{additionalMessage}</FieldDescription>
+                <FieldDescription className="shrink-0 text-xs leading-snug">
+                  {additionalMessage}
+                </FieldDescription>
               )}
             </div>
           )}
