@@ -117,6 +117,14 @@ const HuiColumn: React.FC<HuiColumnProps> = Object.assign(() => null, {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
+// Literal class names (not built from a template string) so Tailwind's static scanner —
+// which only recognizes complete class-name tokens in source text — can see and generate them.
+const ROW_HEIGHT_CLASS = {
+  small: 'h-8',
+  medium: 'h-12',
+  large: 'h-16',
+} as const satisfies Record<NonNullable<HuiTableProps<never>['rowHeight']>, string>;
+
 const getField = (obj: Record<string, unknown>, path: string): unknown => {
   return path.split('.').reduce<unknown>((acc, key) => {
     if (acc !== null && typeof acc === 'object') {
@@ -325,6 +333,14 @@ type HuiTableProps<T extends Record<string, unknown>> = {
    * Both `width` and `minWidth` are treated as the minimum — the table always fills available space.
    */
   width?: WidthProps;
+  /**
+   * Fixed row height, applied to both data rows and filler rows (the blank rows padding a
+   * short page up to `pagination.pageSize`). Without this, row height is left to each row's
+   * own content, so a filler row can render shorter than a row whose columns render
+   * badges/buttons/etc — set this whenever that mismatch matters, picking whichever size
+   * comfortably fits the tallest cell content in your columns.
+   */
+  rowHeight?: 'small' | 'medium' | 'large' | undefined;
   /** Label overrides for pagination text. */
   langLabel?: HuiTableLabel;
   children: React.ReactNode;
@@ -336,6 +352,7 @@ const HuiTable = <T extends Record<string, unknown>>({
   onPageOrSort,
   pagination,
   width,
+  rowHeight,
   langLabel,
   children,
 }: HuiTableProps<T>) => {
@@ -377,6 +394,7 @@ const HuiTable = <T extends Record<string, unknown>>({
   );
 
   const fillerRowsCount = pagination ? Math.max(0, pagination.pageSize - data.length) : 0;
+  const rowHeightClassName = rowHeight ? ROW_HEIGHT_CLASS[rowHeight] : undefined;
 
   return (
     <div className="w-full">
@@ -443,7 +461,7 @@ const HuiTable = <T extends Record<string, unknown>>({
         </TableHeader>
         <TableBody>
           {data.map((row, rowIdx) => (
-            <TableRow key={rowIdx}>
+            <TableRow key={rowIdx} className={rowHeightClassName}>
               {columns.map((col, idx) => (
                 <TableCell
                   key={`${col.field}_${idx}`}
@@ -454,8 +472,10 @@ const HuiTable = <T extends Record<string, unknown>>({
               ))}
             </TableRow>
           ))}
+          {/* Same `rowHeightClassName` as data rows above — when the consumer sets `rowHeight`,
+              filler rows match it instead of collapsing to their own (much shorter) height. */}
           {Array.from({ length: fillerRowsCount }).map((_, i) => (
-            <TableRow key={`filler-${i}`}>
+            <TableRow key={`filler-${i}`} className={rowHeightClassName}>
               {columns.map((col, idx) => (
                 <TableCell key={`${col.field}_${idx}`} style={getCellStyle(col)}>
                   {' '}

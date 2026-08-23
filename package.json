@@ -25,7 +25,7 @@
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
-    "shadcn:sync": "rimraf src/components/shadcn/ui && npx shadcn@4.17.0 add accordion breadcrumb button calendar card carousel checkbox dialog drawer dropdown-menu field input input-group label menubar pagination popover radio-group select separator spinner switch table tabs textarea toast toggle tooltip --yes",
+    "shadcn:sync": "rimraf src/components/shadcn/ui && npx shadcn@4.17.0 add accordion badge breadcrumb button calendar card carousel checkbox dialog drawer dropdown-menu field input input-group label menubar pagination popover radio-group select separator spinner switch table tabs textarea toast toggle tooltip --yes",
     "test": "vitest run",
     "test:watch": "vitest"
   },

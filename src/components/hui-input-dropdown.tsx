@@ -49,6 +49,8 @@ type BaseInputDropdownProps = {
   disabled?: boolean;
   /** Visual style of the dropdown box. Defaults to 'outline'. */
   appearance?: InputAppearance;
+  /** Content rendered inside the dropdown box, left-aligned (e.g. an icon). */
+  contentBefore?: React.ReactNode;
   /** Custom CSS class for the dropdown root. */
   className?: string;
   /** Custom CSS styles for the dropdown root. */
@@ -220,6 +222,7 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
     drawerTitle,
     id,
     appearance,
+    contentBefore,
   } = props;
 
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
@@ -241,9 +244,24 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
 
   return (
     <div className={cn('relative', className)} style={style}>
+      {contentBefore && (
+        <span
+          className={cn(
+            'pointer-events-none absolute inset-y-0 left-2.5 my-auto flex items-center text-muted-foreground [&_svg]:size-4',
+            disabled && 'opacity-50'
+          )}
+        >
+          {contentBefore}
+        </span>
+      )}
       <Input
         autoComplete="off"
-        className={cn(inputAppearanceClass(appearance), 'cursor-pointer pr-8', className)}
+        className={cn(
+          inputAppearanceClass(appearance),
+          'cursor-pointer pr-8',
+          contentBefore && 'pl-8',
+          className
+        )}
         disabled={disabled}
         id={id}
         onClick={() => setIsDrawerOpen(true)}
@@ -306,6 +324,7 @@ const RawInputDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerT
     readOnly = false,
     id,
     appearance,
+    contentBefore,
   } = props;
 
   const isMobile = useIsMobile();
@@ -328,6 +347,9 @@ const RawInputDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerT
         id={id}
         style={style}
       >
+        {contentBefore && (
+          <span className="flex items-center text-muted-foreground [&_svg]:size-4">{contentBefore}</span>
+        )}
         <SelectValue>
           {(val: string | string[] | null) => formatDisplayText(val, options, placeholder)}
         </SelectValue>

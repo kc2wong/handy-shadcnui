@@ -19,4 +19,14 @@ describe('HuiDivider', () => {
     const { container } = render(<HuiDivider className="custom-class" />);
     expect(container.querySelector('.custom-class')).toBeInTheDocument();
   });
+
+  it('renders a vertical separator when vertical is true', () => {
+    const { container } = render(<HuiDivider vertical />);
+    expect(container.querySelector('[data-slot="separator"][data-orientation="vertical"]')).toBeInTheDocument();
+  });
+
+  it('defaults to a horizontal separator when vertical is omitted', () => {
+    const { container } = render(<HuiDivider />);
+    expect(container.querySelector('[data-slot="separator"][data-orientation="horizontal"]')).toBeInTheDocument();
+  });
 });

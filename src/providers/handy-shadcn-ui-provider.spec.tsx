@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useLogger } from '@/hooks/use-logger';
@@ -219,6 +220,46 @@ describe('HandyShadcnUiProvider', () => {
       );
     });
     expect(screen.getByTestId('current-theme')).toHaveTextContent('light');
+  });
+
+  it('renders under SSR (no window) without crashing, falling back to defaultTheme', () => {
+    const originalWindow = globalThis.window;
+    // @ts-expect-error -- simulate a server render environment where window doesn't exist
+    delete globalThis.window;
+
+    let html = '';
+    try {
+      expect(() => {
+        html = renderToString(
+          <HandyShadcnUiProvider theme={{ defaultTheme: 'dark' }}>
+            <div data-testid="child">Child</div>
+          </HandyShadcnUiProvider>
+        );
+      }).not.toThrow();
+    } finally {
+      globalThis.window = originalWindow;
+    }
+
+    expect(html).toContain('Child');
+  });
+
+  it('falls back to "light" under SSR when no defaultTheme is configured', () => {
+    const originalWindow = globalThis.window;
+    // @ts-expect-error -- simulate a server render environment where window doesn't exist
+    delete globalThis.window;
+
+    let html: string;
+    try {
+      html = renderToString(
+        <HandyShadcnUiProvider>
+          <ThemeConsumer />
+        </HandyShadcnUiProvider>
+      );
+    } finally {
+      globalThis.window = originalWindow;
+    }
+
+    expect(html).toContain('light');
   });
 
   it('uses console.log as the default logger when no loggerConfig is provided', () => {

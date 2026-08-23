@@ -98,6 +98,13 @@ const HandyShadcnUiProvider = ({
   } = themeConfig ?? {};
 
   const [selectedTheme, setSelectedTheme] = useState<ThemeType>(() => {
+    // No window/localStorage under SSR (or any other non-browser render target) — fall back to
+    // the configured default and let the client-side re-render after hydration pick up the
+    // stored/system preference instead of crashing the server render.
+    if (typeof window === 'undefined') {
+      return defaultTheme ?? 'light';
+    }
+
     const storedTheme = localStorage.getItem(storageKey);
     if (isThemeType(storedTheme)) {
       return storedTheme;

@@ -88,6 +88,9 @@ export type {
   HuiTableLabel,
 } from './components/hui-table';
 
+export { HuiTag } from './components/hui-tag';
+export type { HuiTagProps, HuiTagSize } from './components/hui-tag';
+
 export { HuiImageCarousel } from './components/hui-image-carousel';
 export type { HuiImageCarouselProps } from './components/hui-image-carousel';
 

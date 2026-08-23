@@ -58,4 +58,17 @@ describe('HuiInputDropdown', () => {
     await user.click(screen.getByTestId('eraser-icon'));
     expect(onChange).toHaveBeenCalledWith(null);
   });
+
+  it('renders contentBefore inside the trigger', () => {
+    render(
+      <HuiInputDropdown
+        contentBefore={<span data-testid="leading-icon" />}
+        label="Country"
+        onChange={vi.fn()}
+        options={options}
+        value={null}
+      />
+    );
+    expect(screen.getByTestId('leading-icon')).toBeInTheDocument();
+  });
 });
