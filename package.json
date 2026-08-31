@@ -1,6 +1,6 @@
 {
   "name": "handy-shadcnui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "license": "MIT",
   "type": "module",
   "main": "dist/index.cjs",
@@ -41,7 +41,6 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
     "embla-carousel-react": "^8.6.0",
-    "handy-shadcnui": "file:.yalc/handy-shadcnui",
     "lucide-react": "^1.28.0",
     "react-day-picker": "^10.0.1",
     "shadcn": "^4.16.1",
