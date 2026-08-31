@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '@/test/test-utils';
 
-import { HuiButton, HuiIconButton } from './hui-button';
+import { HuiButton, HuiIconButton, HuiNavLinkButton } from './hui-button';
 
 describe('HuiButton', () => {
   it('renders its label', () => {
@@ -51,5 +51,30 @@ describe('HuiIconButton', () => {
     render(<HuiIconButton aria-label="Close" icon={<span />} onClick={onClick} />);
     await user.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('HuiNavLinkButton', () => {
+  it('renders an anchor with the given href', () => {
+    render(<HuiNavLinkButton href="/notice2/add">Add</HuiNavLinkButton>);
+    const link = screen.getByRole('link', { name: 'Add' });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', '/notice2/add');
+  });
+
+  it('renders an icon alongside the label', () => {
+    render(
+      <HuiNavLinkButton href="/notice2/add" icon={<span data-testid="icon" />}>
+        Add
+      </HuiNavLinkButton>
+    );
+    expect(screen.getByTestId('icon')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Add' })).toBeInTheDocument();
+  });
+
+  it('renders icon-only when there are no children', () => {
+    render(<HuiNavLinkButton aria-label="View" href="/notice2/1/view" icon={<span data-testid="icon" />} />);
+    expect(screen.getByRole('link', { name: 'View' })).toBeInTheDocument();
+    expect(screen.getByTestId('icon')).toBeInTheDocument();
   });
 });

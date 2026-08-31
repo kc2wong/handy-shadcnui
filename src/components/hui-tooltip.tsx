@@ -26,58 +26,23 @@ type HuiTooltipProps = {
   children: DisableableElement;
 };
 
-/**
- * Wraps arbitrary content with a small message shown on hover (a Tooltip) or on click (a Popover,
- * since Tooltip has no click-triggered mode — dismisses on outside click/Escape instead of blur).
- * If the wrapped element is itself disabled (disabled or aria-disabled), it's rendered as-is.
- */
-const HuiTooltip: React.FC<HuiTooltipProps> = ({
+const isDisabledElement = (children: DisableableElement): boolean =>
+  children.props.disabled === true ||
+  children.props['aria-disabled'] === true ||
+  children.props['aria-disabled'] === 'true';
+
+/** Hover mode (the default) — no hooks at all, since the underlying Tooltip primitive manages
+ * its own open state internally. Split out from the click-mode variant below specifically so
+ * this stays callable from a Server Component even though HuiTooltip as a whole can't be (click
+ * mode owns real useState/useEffect) — e.g. hui-table-core.tsx's PaginationBar always uses hover
+ * mode for its nav buttons' tooltips, regardless of the table's own nav/callback mode. */
+const HuiTooltipHover: React.FC<Omit<HuiTooltipProps, 'dismissMs' | 'showOn'>> = ({
   text,
-  showOn = 'hover',
-  dismissMs = 2000,
   position,
   children,
 }) => {
-  const [open, setOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    if (showOn !== 'click' || !open) {
-      return;
-    }
-    const id = window.setTimeout(() => setOpen(false), dismissMs);
-    return () => window.clearTimeout(id);
-  }, [showOn, open, dismissMs]);
-
-  const isDisabled =
-    children.props.disabled === true ||
-    children.props['aria-disabled'] === true ||
-    children.props['aria-disabled'] === 'true';
-
-  if (isDisabled) {
+  if (isDisabledElement(children)) {
     return children;
-  }
-
-  if (showOn === 'click') {
-    return (
-      <Popover onOpenChange={setOpen} open={open}>
-        <PopoverTrigger
-          nativeButton={false}
-          render={
-            // Stop a parent <label> (e.g. a field's own label) from forwarding this click to its
-            // associated control — that shifts focus away and closes the popover immediately.
-            <span
-              className="inline-flex cursor-pointer items-center"
-              onClick={(e) => e.preventDefault()}
-            >
-              {children}
-            </span>
-          }
-        />
-        <PopoverContent className="w-auto max-w-xs px-3 py-1.5 text-xs" side={position}>
-          {text}
-        </PopoverContent>
-      </Popover>
-    );
   }
 
   return (
@@ -89,6 +54,58 @@ const HuiTooltip: React.FC<HuiTooltipProps> = ({
     </Tooltip>
   );
 };
+
+/** Click mode — owns real state (open/setOpen, auto-dismiss timer), so this is the one piece of
+ * HuiTooltip that genuinely needs a client boundary wherever it's actually rendered. */
+const HuiTooltipClick: React.FC<Omit<HuiTooltipProps, 'showOn'>> = ({
+  text,
+  dismissMs = 2000,
+  position,
+  children,
+}) => {
+  const [open, setOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open) {
+      return;
+    }
+    const id = window.setTimeout(() => setOpen(false), dismissMs);
+    return () => window.clearTimeout(id);
+  }, [open, dismissMs]);
+
+  if (isDisabledElement(children)) {
+    return children;
+  }
+
+  return (
+    <Popover onOpenChange={setOpen} open={open}>
+      <PopoverTrigger
+        nativeButton={false}
+        render={
+          // Stop a parent <label> (e.g. a field's own label) from forwarding this click to its
+          // associated control — that shifts focus away and closes the popover immediately.
+          <span
+            className="inline-flex cursor-pointer items-center"
+            onClick={(e) => e.preventDefault()}
+          >
+            {children}
+          </span>
+        }
+      />
+      <PopoverContent className="w-auto max-w-xs px-3 py-1.5 text-xs" side={position}>
+        {text}
+      </PopoverContent>
+    </Popover>
+  );
+};
+
+/** Wraps arbitrary content with a small message shown on hover (a Tooltip) or on click (a
+ * Popover, since Tooltip has no click-triggered mode — dismisses on outside click/Escape instead
+ * of blur). If the wrapped element is itself disabled (disabled or aria-disabled), it's rendered
+ * as-is. No hooks of its own — just picks between HuiTooltipHover (no hooks either) and
+ * HuiTooltipClick (owns useState/useEffect) based on `showOn`. */
+const HuiTooltip: React.FC<HuiTooltipProps> = (props) =>
+  props.showOn === 'click' ? <HuiTooltipClick {...props} /> : <HuiTooltipHover {...props} />;
 
 export { HuiTooltip };
 export type { HuiTooltipProps };

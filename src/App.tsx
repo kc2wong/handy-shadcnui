@@ -25,7 +25,8 @@ import { HuiInputTime, type HuiTime as Time } from './components/hui-input-time'
 import { HuiRadioGroup, HuiRadio } from './components/hui-radio';
 import { HuiSwitch } from './components/hui-switch';
 import { HuiTabList, HuiTab } from './components/hui-tab';
-import { HuiTable, HuiColumn } from './components/hui-table';
+import { HuiTable } from './components/hui-table';
+import { HuiColumn } from './components/hui-table-core';
 import { HuiTooltip } from './components/hui-tooltip';
 import type { ThemeType } from './contexts/handy-shadcn-ui-context';
 import { useTheme } from './hooks/use-theme';
@@ -535,12 +536,7 @@ function MainContent() {
           <HuiTab name={t.employment} value="employment">
             <div className="mt-4 flex flex-col gap-4">
               <div>
-                <HuiInputText
-                  label={t.employeeId}
-                  onChange={set('employeeId')}
-                  readOnly
-                  value={formData.employeeId}
-                />
+                <HuiInputText label={t.employeeId} readOnly value={formData.employeeId} />
               </div>
               <div>
                 <HuiInputDropdown
@@ -745,7 +741,6 @@ export function App() {
           console.log(`[${level.toUpperCase()}] ${message}`);
         },
       }}
-      mobileBreakpoint={600}
     >
       <MainContent />
     </HandyShadcnUiProvider>

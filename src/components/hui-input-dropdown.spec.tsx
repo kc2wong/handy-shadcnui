@@ -39,15 +39,7 @@ describe('HuiInputDropdown', () => {
   });
 
   it('renders as disabled', () => {
-    render(
-      <HuiInputDropdown
-        disabled
-        label="Country"
-        onChange={vi.fn()}
-        options={options}
-        value={null}
-      />
-    );
+    render(<HuiInputDropdown disabled label="Country" options={options} value={null} />);
     expect(screen.getByRole('combobox')).toBeDisabled();
   });
 

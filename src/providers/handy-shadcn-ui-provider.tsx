@@ -71,8 +71,12 @@ function isEditableTarget(target: EventTarget | null) {
 
 // ─── Provider ────────────────────────────────────────────────────────────────
 
+// mobileBreakpoint matches Tailwind v4's own default `md` breakpoint (--breakpoint-md: 48rem =
+// 768px) — see HandyShadcnUiConfig's own doc comment (handy-shadcn-ui-context.ts) for why this
+// has to stay in sync with the consuming app's Tailwind config rather than being an arbitrary
+// number.
 const defaultHandyShadCnUiConfig = {
-  mobileBreakpoint: 600,
+  mobileBreakpoint: 768,
   supportedLanguage: { iso: 'en', name: 'English' },
   themeStorageKey: 'theme',
 };

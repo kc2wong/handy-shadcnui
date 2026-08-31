@@ -1,4 +1,4 @@
-import { ChevronDown, X } from 'lucide-react';
+import { Check, ChevronDown, X } from 'lucide-react';
 import * as React from 'react';
 
 import { Input } from '@/components/shadcn/ui/input';
@@ -17,10 +17,11 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { HuiIconButton } from './hui-button';
-import { HuiDrawer, HuiDrawerHeader, HuiDrawerBody } from './hui-drawer';
+import { HuiDrawerM, HuiDrawerHeader, HuiDrawerBody } from './hui-drawer';
 import {
   inputAppearanceClass,
   withInputField,
+  type ConditionalOnChange,
   type FieldLayoutProps,
   type InputAppearance,
 } from './with-input-field';
@@ -37,16 +38,11 @@ type HuiInputDropdownOption = {
 type BaseInputDropdownProps = {
   /** Selected value(s). String for single-select, array of strings for multi-select. */
   value: string | string[] | null;
-  /** Callback fired when selection changes. */
-  onChange: (value: string | string[] | null) => void;
   /** List of options to display. */
   options: HuiInputDropdownOption[];
   /** Enables multi-select (toggles options, keeps the popup open). Defaults to false. */
   multiselect?: boolean;
   placeholder?: string;
-  /** When true, the popup/drawer no longer accepts a new selection. Defaults to false. */
-  readOnly?: boolean;
-  disabled?: boolean;
   /** Visual style of the dropdown box. Defaults to 'outline'. */
   appearance?: InputAppearance;
   /** Content rendered inside the dropdown box, left-aligned (e.g. an icon). */
@@ -55,7 +51,7 @@ type BaseInputDropdownProps = {
   className?: string;
   /** Custom CSS styles for the dropdown root. */
   style?: React.CSSProperties;
-};
+} & ConditionalOnChange<(value: string | string[] | null) => void>;
 
 // ─── Shared utilities ─────────────────────────────────────────────────────────
 
@@ -116,7 +112,7 @@ const OptionRow: React.FC<{
     aria-disabled={option.disabled}
     aria-selected={selected}
     className={cn(
-      'flex cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none',
+      'flex cursor-pointer items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-sm outline-none select-none',
       selected && 'bg-accent text-accent-foreground',
       option.disabled
         ? 'pointer-events-none opacity-50'
@@ -126,7 +122,8 @@ const OptionRow: React.FC<{
     onClick={() => onSelect(option.value)}
     role="option"
   >
-    {option.render ? option.render() : option.text}
+    <span className="min-w-0 flex-1">{option.render ? option.render() : option.text}</span>
+    {selected && <Check className="h-4 w-4 shrink-0" />}
   </div>
 );
 
@@ -217,13 +214,13 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
     placeholder,
     className,
     style,
-    disabled,
-    readOnly = false,
     drawerTitle,
     id,
     appearance,
     contentBefore,
   } = props;
+  const readOnly = props.readOnly ?? false;
+  const disabled = props.disabled ?? false;
 
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
   const groupedOptions = useGroupedOptions(options);
@@ -233,10 +230,10 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
   );
 
   const handleOptionSelect = (val: string) => {
-    if (readOnly) {
+    if (readOnly || disabled) {
       return;
     }
-    onChange(computeNewSelection(val, selectedValues, multiselect));
+    onChange?.(computeNewSelection(val, selectedValues, multiselect));
     if (!multiselect) {
       setIsDrawerOpen(false);
     }
@@ -277,7 +274,7 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
           disabled && 'opacity-50'
         )}
       />
-      <HuiDrawer
+      <HuiDrawerM
         onOpenChange={setIsDrawerOpen}
         open={isDrawerOpen}
         position="bottom"
@@ -304,14 +301,14 @@ const MobileDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTit
             selectedValues={selectedValues}
           />
         </HuiDrawerBody>
-      </HuiDrawer>
+      </HuiDrawerM>
     </div>
   );
 };
 
-const RawInputDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerTitle?: string }> = (
-  props
-) => {
+const RawInputDropdown: React.FC<
+  BaseInputDropdownProps & { id?: string; drawerTitle?: string; isMobile?: boolean }
+> = (props) => {
   const {
     value,
     onChange,
@@ -320,14 +317,14 @@ const RawInputDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerT
     placeholder,
     className,
     style,
-    disabled,
-    readOnly = false,
     id,
     appearance,
     contentBefore,
+    isMobile = false,
   } = props;
+  const readOnly = props.readOnly ?? false;
+  const disabled = props.disabled ?? false;
 
-  const isMobile = useIsMobile();
   const groupedOptions = useGroupedOptions(options);
 
   if (isMobile) {
@@ -338,7 +335,15 @@ const RawInputDropdown: React.FC<BaseInputDropdownProps & { id?: string; drawerT
     <Select
       disabled={disabled}
       multiple={multiselect}
-      onValueChange={(val) => onChange(val as string | string[] | null)}
+      onValueChange={(val) => {
+        // Base UI's underlying Select has no native concept of readOnly (only disabled, which
+        // it already blocks interaction for on its own) — readOnly is passed through below only
+        // for aria/styling purposes, so it's guarded explicitly here too.
+        if (readOnly || disabled) {
+          return;
+        }
+        onChange?.(val as string | string[] | null);
+      }}
       readOnly={readOnly}
       value={value}
     >
@@ -366,22 +371,50 @@ const EnhancedInputDropdown = withInputField(RawInputDropdown);
 /** Props for HuiInputDropdown. */
 type HuiInputDropdownProps = BaseInputDropdownProps & FieldLayoutProps;
 
-/** Dropdown with single or multi-select. Renders a bottom-sheet drawer on mobile instead of a popup. */
-const HuiInputDropdown: React.FC<HuiInputDropdownProps> = (props) => {
-  const { value, onChange, ...rest } = props;
+const HuiInputDropdownCore: React.FC<HuiInputDropdownProps & { isMobile: boolean }> = ({
+  isMobile,
+  ...props
+}) => {
+  const { value, onChange } = props;
   const hasValue = Array.isArray(value) ? value.length > 0 : value !== null && value !== '';
-  const onClear = hasValue ? () => onChange(props.multiselect === true ? [] : null) : undefined;
+  const onClear =
+    hasValue && !props.readOnly && !props.disabled
+      ? () => onChange?.(props.multiselect === true ? [] : null)
+      : undefined;
 
   return (
     <EnhancedInputDropdown
-      {...rest}
+      {...props}
       drawerTitle={props.label ?? props.placeholder}
-      onChange={onChange}
+      isMobile={isMobile}
       onClear={onClear}
-      value={value}
     />
   );
 };
 
-export { HuiInputDropdown, MobileDropdown as HuiMobileDropdown };
+/** Desktop layout — a Select popup. */
+const HuiInputDropdownD: React.FC<HuiInputDropdownProps> = (props) => (
+  <HuiInputDropdownCore {...props} isMobile={false} />
+);
+
+/** Mobile layout — a bottom-sheet drawer. */
+const HuiInputDropdownM: React.FC<HuiInputDropdownProps> = (props) => (
+  <HuiInputDropdownCore {...props} isMobile={true} />
+);
+
+/** Dropdown with single or multi-select. Renders a bottom-sheet drawer on mobile instead of a
+ * popup. Picks HuiInputDropdownD or HuiInputDropdownM via useIsMobile() — use those directly
+ * instead when the viewport is already known, which also skips the useIsMobile()/
+ * HandyShadcnUiProvider requirement entirely. */
+const HuiInputDropdown: React.FC<HuiInputDropdownProps> = (props) => {
+  const isMobile = useIsMobile();
+  return isMobile ? <HuiInputDropdownM {...props} /> : <HuiInputDropdownD {...props} />;
+};
+
+export {
+  HuiInputDropdown,
+  HuiInputDropdownD,
+  HuiInputDropdownM,
+  MobileDropdown as HuiMobileDropdown,
+};
 export type { HuiInputDropdownOption, HuiInputDropdownProps };

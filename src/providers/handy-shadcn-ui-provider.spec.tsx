@@ -63,14 +63,14 @@ describe('HandyShadcnUiProvider', () => {
     expect(screen.getByTestId('child')).toBeInTheDocument();
   });
 
-  it('queries the default mobileBreakpoint (600px) via matchMedia', () => {
+  it('queries the default mobileBreakpoint (768px, matching Tailwind v4\'s default md breakpoint) via matchMedia', () => {
     const matchMediaSpy = vi.spyOn(window, 'matchMedia');
     render(
       <HandyShadcnUiProvider>
         <MobileConsumer />
       </HandyShadcnUiProvider>
     );
-    expect(matchMediaSpy).toHaveBeenCalledWith('(max-width: 600px)');
+    expect(matchMediaSpy).toHaveBeenCalledWith('(max-width: 768px)');
   });
 
   it('queries a custom mobileBreakpoint via matchMedia', () => {

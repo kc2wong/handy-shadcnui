@@ -51,4 +51,12 @@ describe('HuiTag', () => {
     render(<HuiTag label="Active" size="large" />);
     expect(screen.getByText('Active')).toHaveClass('h-8');
   });
+
+  it('renders as an anchor to removeHref', () => {
+    render(<HuiTag label="Active" removeHref="/notice2?status=" />);
+    const link = screen.getByRole('link', { name: 'Remove Active' });
+    expect(link).toBeInTheDocument();
+    expect(link).toHaveAttribute('href', '/notice2?status=');
+    expect(link).toHaveTextContent('Active');
+  });
 });

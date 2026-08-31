@@ -1,16 +1,51 @@
 import * as React from 'react';
 
 // 1. Import only shadcn button components and types
-import { Button as ShadcnButton } from '@/components/shadcn/ui/button';
+import { Button as ShadcnButton, buttonVariants } from '@/components/shadcn/ui/button';
+import { cn } from '@/lib/utils';
 
 type ShadcnButtonProps = React.ComponentPropsWithoutRef<typeof ShadcnButton>;
+
+/** Original Fluent UI prop: Button appearance style. Shared by HuiButton and HuiNavLinkButton. */
+type HuiButtonAppearance = 'primary' | 'outline' | 'subtle' | 'transparent' | 'secondary';
+/** Original Fluent UI prop: Button size scale. Shared by HuiButton and HuiNavLinkButton. */
+type HuiButtonSize = 'small' | 'medium' | 'large';
+
+// 3. Map original Fluent UI appearance values to shadcn variants
+const mapButtonVariant = (appearance: HuiButtonAppearance | undefined): ShadcnButtonProps['variant'] => {
+  switch (appearance) {
+    case 'primary':
+      return 'default';
+    case 'outline':
+      return 'outline';
+    case 'subtle':
+    case 'transparent':
+      return 'ghost';
+    case 'secondary':
+    default:
+      return 'secondary';
+  }
+};
+
+// 4. Map original Fluent UI size values to shadcn sizes
+const mapButtonSize = (size: HuiButtonSize | undefined, iconOnly: boolean): ShadcnButtonProps['size'] => {
+  switch (size) {
+    case 'small':
+      return iconOnly ? 'icon-sm' : 'sm';
+    case 'large':
+      return iconOnly ? 'icon-lg' : 'lg';
+    case 'medium':
+    default:
+      return iconOnly ? 'icon' : 'default';
+  }
+};
 
 // 2. Define a pure, independent prop type without any Fluent UI imports
 type HuiButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'size'> & {
   /** Original Fluent UI prop: Button appearance style */
-  appearance?: 'primary' | 'outline' | 'subtle' | 'transparent' | 'secondary';
+  appearance?: HuiButtonAppearance;
   /** Original Fluent UI prop: Button size scale */
-  size?: 'small' | 'medium' | 'large';
+  size?: HuiButtonSize;
   /** Icon rendered alongside the button label. */
   icon?: React.ReactNode;
   /** Side of the label the icon is rendered on. Defaults to 'before'. */
@@ -30,38 +65,9 @@ const HuiButton: React.FC<HuiButtonProps> = ({
   // An icon with no children renders as a square icon-only button, matching Fluent UI's Button.
   const iconOnly = !!icon && !children;
 
-  // 3. Map original Fluent UI appearance values to shadcn variants
-  const mapVariant = (appearance: HuiButtonProps['appearance']): ShadcnButtonProps['variant'] => {
-    switch (appearance) {
-      case 'primary':
-        return 'default';
-      case 'outline':
-        return 'outline';
-      case 'subtle':
-      case 'transparent':
-        return 'ghost';
-      case 'secondary':
-      default:
-        return 'secondary';
-    }
-  };
-
-  // 4. Map original Fluent UI size values to shadcn sizes
-  const mapSize = (size: HuiButtonProps['size']): ShadcnButtonProps['size'] => {
-    switch (size) {
-      case 'small':
-        return iconOnly ? 'icon-sm' : 'sm';
-      case 'large':
-        return iconOnly ? 'icon-lg' : 'lg';
-      case 'medium':
-      default:
-        return iconOnly ? 'icon' : 'default';
-    }
-  };
-
   // 5. Render shadcn button, safely forwarding all remaining standard HTML props (e.g. onClick, type, className)
   return (
-    <ShadcnButton size={mapSize(size)} variant={mapVariant(appearance)} {...rest}>
+    <ShadcnButton size={mapButtonSize(size, iconOnly)} variant={mapButtonVariant(appearance)} {...rest}>
       {icon && iconPosition === 'before' && <span data-icon="inline-start">{icon}</span>}
       {children}
       {icon && iconPosition === 'after' && <span data-icon="inline-end">{icon}</span>}
@@ -82,5 +88,52 @@ const HuiIconButton: React.FC<HuiIconButtonProps> = ({ appearance = 'subtle', ic
   return <HuiButton appearance={appearance} icon={icon} {...rest} />;
 };
 
-export { HuiButton, HuiIconButton };
-export type { HuiButtonProps, HuiIconButtonProps };
+/** Strips event-handler props (onClick, onFocus, ...) from T, keeping every other key. */
+type OmitEventHandlers<T> = { [K in keyof T as K extends `on${string}` ? never : K]: T[K] };
+
+/** Props for HuiNavLinkButton: HuiButtonProps' visual props, minus every onXXX callback, plus a required href. */
+type HuiNavLinkButtonProps = OmitEventHandlers<Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'size'>> & {
+  /** Original Fluent UI prop: Button appearance style */
+  appearance?: HuiButtonAppearance;
+  /** Original Fluent UI prop: Button size scale */
+  size?: HuiButtonSize;
+  /** Icon rendered alongside the button label. */
+  icon?: React.ReactNode;
+  /** Side of the label the icon is rendered on. Defaults to 'before'. */
+  iconPosition?: 'before' | 'after';
+  /** React children nodes */
+  children?: React.ReactNode;
+  /** Navigation target. Unlike HuiButton, this is a plain anchor — no client-side handler is ever attached. */
+  href: string;
+};
+
+/**
+ * A button-styled anchor: same visual surface as HuiButton (appearance/size/icon), but navigates
+ * via `href` instead of an onClick handler. Carrying no function props makes it safe to construct
+ * from a Server Component and pass across the Server->Client boundary as plain children.
+ */
+const HuiNavLinkButton: React.FC<HuiNavLinkButtonProps> = ({
+  children,
+  appearance = 'secondary',
+  size = 'medium',
+  icon,
+  iconPosition = 'before',
+  className,
+  ...rest
+}) => {
+  const iconOnly = !!icon && !children;
+
+  return (
+    <a
+      className={cn(buttonVariants({ size: mapButtonSize(size, iconOnly), variant: mapButtonVariant(appearance) }), className)}
+      {...rest}
+    >
+      {icon && iconPosition === 'before' && <span data-icon="inline-start">{icon}</span>}
+      {children}
+      {icon && iconPosition === 'after' && <span data-icon="inline-end">{icon}</span>}
+    </a>
+  );
+};
+
+export { HuiButton, HuiIconButton, HuiNavLinkButton };
+export type { HuiButtonProps, HuiIconButtonProps, HuiNavLinkButtonProps };

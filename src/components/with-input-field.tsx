@@ -8,13 +8,27 @@ import {
   FieldError,
   FieldLabel,
 } from '@/components/shadcn/ui/field';
-import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { HuiTooltip } from './hui-tooltip';
 
 /** Visual style of a Hui field's input box. Defaults to 'outline'. */
 type InputAppearance = 'outline' | 'underline';
+
+/**
+ * Splits a field's readOnly/disabled/onChange trio into three branches so onChange is required
+ * only when neither flag is a literal `true` — letting a Server Component render a readOnly (or
+ * disabled) field without passing a function prop across the client boundary, which React
+ * rejects unconditionally regardless of what the receiving Client Component does with it.
+ *
+ * This only helps when the caller passes a literal `true`/`false` (or omits the prop) — passing
+ * a plain `boolean` variable for readOnly/disabled still requires onChange, same as before this
+ * existed, since TypeScript can't narrow a union based on a non-literal value.
+ */
+type ConditionalOnChange<OnChange> =
+  | { readOnly?: false; disabled?: false; onChange: OnChange }
+  | { readOnly: true; disabled?: boolean; onChange?: never }
+  | { readOnly?: boolean; disabled: true; onChange?: never };
 
 /**
  * Class override for 'underline' appearance: no box, just a bottom border. 'outline' needs none.
@@ -65,12 +79,22 @@ type FieldLayoutProps = {
       }
   );
 
+// md:-prefixed so it only ever wins over the always-applied vertical base at the md breakpoint
+// and up — below md, the vertical base classes (flex-col *:w-full — see fieldVariants'
+// 'vertical' entry in shadcn/ui/field.tsx) are the only ones in effect regardless of `layout`,
+// so a horizontal field is always forced back to stacked label-above-input on mobile.
 const labelWidthClasses: Record<string, string> = {
-  quarter: 'w-1/4',
-  third: 'w-1/3',
-  half: 'w-1/2',
-  auto: 'w-auto',
+  quarter: 'md:w-1/4',
+  third: 'md:w-1/3',
+  half: 'md:w-1/2',
+  auto: 'md:w-auto',
 };
+
+// Mirrors fieldVariants' own 'horizontal' entry (shadcn/ui/field.tsx) class-for-class, just with
+// every class md:-prefixed, plus md:*:w-auto to undo the vertical base's *:w-full at that
+// breakpoint — see the Field usage below for why orientation itself is always 'vertical' now.
+const HORIZONTAL_AT_MD_CLASSES =
+  'md:flex-row md:items-center md:*:w-auto md:has-[>[data-slot=field-content]]:items-start md:*:data-[slot=field-label]:flex-auto md:has-[>[data-slot=field-content]]:[&>[role=checkbox],[role=radio]]:mt-px';
 
 /**
  * A Higher-Order Component that wraps an input component with consistent
@@ -82,7 +106,9 @@ const labelWidthClasses: Record<string, string> = {
 const withInputField = <P extends { readOnly?: boolean; disabled?: boolean; id?: string }>(
   WrappedComponent: React.ComponentType<P>
 ) => {
-  const ComponentWithInputField = (props: P & FieldLayoutProps & { onClear?: () => void }) => {
+  const ComponentWithInputField = (
+    props: P & FieldLayoutProps & { onClear?: () => void }
+  ) => {
     const {
       label,
       required,
@@ -98,7 +124,6 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean; id?:
       ...wrappedProps
     } = props;
 
-    const isMobile = useIsMobile();
     const generatedId = React.useId();
     // Respect an id already threaded down from an outer withInputField instance (e.g.
     // HuiInputMultiLangText's visible field nested inside its own outer field wrapper) — otherwise
@@ -112,14 +137,19 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean; id?:
 
     return (
       <Field
+        // Always the vertical variant as the base — mobile never needs an override, it's already
+        // correct. When layout is 'horizontal', HORIZONTAL_AT_MD_CLASSES layers the horizontal
+        // variant's own classes back on top, but only from md and up, so 'horizontal' now means
+        // "horizontal on desktop, vertical on mobile" instead of a plain, unconditional swap.
+        className={cn(isHorizontal && HORIZONTAL_AT_MD_CLASSES)}
         data-invalid={!!errorMessage || undefined}
-        orientation={isHorizontal && !isMobile ? 'horizontal' : 'vertical'}
+        orientation="vertical"
       >
         {hasLabel && (
           <FieldLabel
             className={cn(
               'flex !flex-none flex-row items-center gap-2 overflow-hidden',
-              isHorizontal && !isMobile && labelWidthClasses[labelWidth]
+              isHorizontal && labelWidthClasses[labelWidth]
             )}
             data-testid="label"
             htmlFor={inputId}
@@ -149,7 +179,7 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean; id?:
         )}
 
         <FieldContent>
-          <WrappedComponent {...(wrappedProps as P)} id={inputId} />
+          <WrappedComponent {...({ ...wrappedProps, id: inputId } as unknown as P)} />
           {!noMessage && (
             <div className="flex flex-row items-center justify-between gap-4">
               {errorMessage ? (
@@ -181,4 +211,4 @@ const withInputField = <P extends { readOnly?: boolean; disabled?: boolean; id?:
 };
 
 export { withInputField, inputAppearanceClass };
-export type { FieldLayoutProps, InputAppearance };
+export type { ConditionalOnChange, FieldLayoutProps, InputAppearance };

@@ -26,15 +26,36 @@ const sizeClasses: Record<HuiTagSize, string> = {
 };
 
 /**
- * onClick and onRemove are mutually exclusive: onClick makes the whole tag clickable; onRemove
- * renders a trailing "x" that fires the callback instead of the tag itself being clickable.
- * Provide neither for a plain, non-interactive tag.
+ * onClick, onRemove, and removeHref are mutually exclusive: onClick makes the whole tag
+ * clickable; onRemove renders a trailing "x" that fires the callback instead of the tag itself
+ * being clickable; removeHref renders the whole tag as a real anchor navigating to that href —
+ * a plain string, not a function, so a Server Component can construct it directly (see
+ * HuiNavLinkButton for the same rationale). Provide none of the three for a plain,
+ * non-interactive tag.
  */
 type HuiTagProps = HuiTagBaseProps &
-  ({ onClick?: () => void; onRemove?: never } | { onClick?: never; onRemove?: () => void });
+  (
+    | { onClick?: () => void; onRemove?: never; removeHref?: never }
+    | { onClick?: never; onRemove?: () => void; removeHref?: never }
+    | { onClick?: never; onRemove?: never; removeHref: string }
+  );
 
 /** Small pill used to display a single clickable or removable value, e.g. an active filter. */
-const HuiTag: React.FC<HuiTagProps> = ({ label, onClick, onRemove, size = 'medium', className }) => {
+const HuiTag: React.FC<HuiTagProps> = ({ label, onClick, onRemove, removeHref, size = 'medium', className }) => {
+  if (removeHref) {
+    return (
+      <Badge
+        aria-label={`Remove ${label}`}
+        className={cn(sizeClasses[size], className)}
+        render={<a href={removeHref} />}
+        variant="secondary"
+      >
+        {label}
+        <BadgeX aria-hidden="true" data-icon="inline-end" />
+      </Badge>
+    );
+  }
+
   if (onRemove) {
     return (
       <Badge className={cn(sizeClasses[size], className)} variant="secondary">

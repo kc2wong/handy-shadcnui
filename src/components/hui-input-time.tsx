@@ -2,11 +2,13 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import * as React from 'react';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/ui/input-group';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import {
   inputAppearanceClass,
   withInputField,
+  type ConditionalOnChange,
   type FieldLayoutProps,
   type InputAppearance,
 } from './with-input-field';
@@ -19,10 +21,9 @@ type Time = {
 
 type BaseInputTimeProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  'defaultValue' | 'id' | 'onChange' | 'type' | 'value'
+  'defaultValue' | 'id' | 'onChange' | 'type' | 'value' | 'readOnly' | 'disabled'
 > & {
   value: Time | null;
-  onChange: (time: Time | null) => void;
   /** When true, show the time in 24-hour format, otherwise show an AM/PM toggle. Defaults to true. */
   in24HourFormat?: boolean;
   /** When true, allow selecting a value for seconds. Defaults to false. */
@@ -37,7 +38,7 @@ type BaseInputTimeProps = Omit<
   className?: string;
   /** Custom CSS styles for the input root. */
   style?: React.CSSProperties;
-};
+} & ConditionalOnChange<(time: Time | null) => void>;
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -104,22 +105,28 @@ const adjustTime = (
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
-const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => {
+const RawInputTime: React.FC<BaseInputTimeProps & { id?: string; isMobile?: boolean }> = (
+  props
+) => {
   const {
     value,
     onChange,
     in24HourFormat = true,
     withSeconds = false,
     cascadeCarry = false,
-    readOnly = false,
-    disabled,
     className,
     style,
     id,
     contentBefore,
     appearance,
+    // Not used by this component — discarded here rather than left in `...rest`, which is
+    // spread onto the underlying <input>, where an unrecognized `isMobile` attribute would
+    // otherwise trigger a React DOM warning.
+    isMobile: _isMobile,
     ...rest
   } = props;
+  const readOnly = props.readOnly ?? false;
+  const disabled = props.disabled ?? false;
 
   const inputRef = React.useRef<HTMLInputElement>(null);
   const [activeSegment, setActiveSegment] = React.useState<Segment | null>(null);
@@ -152,7 +159,7 @@ const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => 
     }
     const segment = activeSegment ?? (withSeconds ? 's' : 'm');
     pendingCursorPos.current = inputRef.current?.selectionStart ?? null;
-    onChange(adjustTime(value, segment, delta, cascadeCarry));
+    onChange?.(adjustTime(value, segment, delta, cascadeCarry));
   };
 
   const handleAmPmToggle = () => {
@@ -160,7 +167,7 @@ const RawInputTime: React.FC<BaseInputTimeProps & { id?: string }> = (props) => 
       return;
     }
     const base = value ?? NULL_TIME;
-    onChange({
+    onChange?.({
       ...base,
       hour: base.hour >= 12 ? base.hour - 12 : base.hour + 12,
     });
@@ -233,14 +240,38 @@ const EnhancedInputTime = withInputField(RawInputTime);
 /** Props for HuiInputTime. */
 type HuiInputTimeProps = BaseInputTimeProps & FieldLayoutProps;
 
-/** Time picker with up/down arrows to adjust the active hh:mm[:ss] segment. Typing is disabled; shows an AM/PM toggle when in24HourFormat is false. */
-const HuiInputTime: React.FC<HuiInputTimeProps> = (props) => {
-  const { value, onChange, ...rest } = props;
+const HuiInputTimeCore: React.FC<HuiInputTimeProps & { isMobile: boolean }> = ({
+  // No longer forwarded anywhere — withInputField's own layout is CSS-driven now (see
+  // with-input-field.tsx) — but HuiInputTimeD/M (below) still pass it, so it stays in the type
+  // rather than touching the D/M split itself.
+  isMobile: _isMobile,
+  ...props
+}) => {
+  const { value, onChange } = props;
   const onClear =
-    value !== null && !props.readOnly && !props.disabled ? () => onChange(null) : undefined;
+    value !== null && !props.readOnly && !props.disabled ? () => onChange?.(null) : undefined;
 
-  return <EnhancedInputTime {...rest} onChange={onChange} onClear={onClear} value={value} />;
+  return <EnhancedInputTime {...props} onClear={onClear} />;
 };
 
-export { HuiInputTime };
+/** Desktop layout. */
+const HuiInputTimeD: React.FC<HuiInputTimeProps> = (props) => (
+  <HuiInputTimeCore {...props} isMobile={false} />
+);
+
+/** Mobile layout. */
+const HuiInputTimeM: React.FC<HuiInputTimeProps> = (props) => (
+  <HuiInputTimeCore {...props} isMobile={true} />
+);
+
+/** Time picker with up/down arrows to adjust the active hh:mm[:ss] segment. Typing is disabled;
+ * shows an AM/PM toggle when in24HourFormat is false. Picks HuiInputTimeD or HuiInputTimeM via
+ * useIsMobile() — use those directly instead when the viewport is already known, which also
+ * skips the useIsMobile()/HandyShadcnUiProvider requirement entirely. */
+const HuiInputTime: React.FC<HuiInputTimeProps> = (props) => {
+  const isMobile = useIsMobile();
+  return isMobile ? <HuiInputTimeM {...props} /> : <HuiInputTimeD {...props} />;
+};
+
+export { HuiInputTime, HuiInputTimeD, HuiInputTimeM };
 export type { HuiInputTimeProps, Time as HuiTime };

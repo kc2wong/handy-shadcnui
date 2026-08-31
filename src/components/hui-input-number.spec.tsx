@@ -45,7 +45,7 @@ describe('HuiInputNumber', () => {
   });
 
   it('renders as disabled', () => {
-    render(<HuiInputNumber disabled label="Age" onChange={vi.fn()} value={30} />);
+    render(<HuiInputNumber disabled label="Age" value={30} />);
     expect(screen.getByLabelText('Age')).toBeDisabled();
   });
 });

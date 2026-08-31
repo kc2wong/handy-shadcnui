@@ -1,9 +1,10 @@
+import { render as rtlRender } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '@/test/test-utils';
 
-import { HuiDrawer, HuiDrawerBody, HuiDrawerHeader } from './hui-drawer';
+import { HuiDrawer, HuiDrawerBody, HuiDrawerD, HuiDrawerHeader, HuiDrawerM } from './hui-drawer';
 
 describe('HuiDrawer (overlay)', () => {
   it('renders its content when open', () => {
@@ -50,7 +51,7 @@ describe('HuiDrawer (inline)', () => {
   it('renders its content when open, with a plain heading title', () => {
     render(
       <HuiDrawer onOpenChange={vi.fn()} open type="inline">
-        <HuiDrawerHeader title="Filters" />
+        <HuiDrawerHeader mode="inline" title="Filters" />
         <HuiDrawerBody>Body content</HuiDrawerBody>
       </HuiDrawer>
     );
@@ -65,5 +66,31 @@ describe('HuiDrawer (inline)', () => {
       </HuiDrawer>
     );
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe('HuiDrawerD / HuiDrawerM', () => {
+  it('HuiDrawerD renders without a HandyShadcnUiProvider ancestor', () => {
+    // Raw testing-library render (not test-utils' wrapped one) — proving no provider is needed
+    // is the whole point of picking a fixed variant over HuiDrawer's own useIsMobile() pick.
+    rtlRender(
+      <HuiDrawerD onOpenChange={vi.fn()} open>
+        <HuiDrawerHeader title="Filters" />
+        <HuiDrawerBody>Body content</HuiDrawerBody>
+      </HuiDrawerD>
+    );
+    expect(screen.getByText('Filters')).toBeInTheDocument();
+    expect(screen.getByText('Body content')).toBeInTheDocument();
+  });
+
+  it('HuiDrawerM renders without a HandyShadcnUiProvider ancestor', () => {
+    rtlRender(
+      <HuiDrawerM onOpenChange={vi.fn()} open>
+        <HuiDrawerHeader title="Filters" />
+        <HuiDrawerBody>Body content</HuiDrawerBody>
+      </HuiDrawerM>
+    );
+    expect(screen.getByText('Filters')).toBeInTheDocument();
+    expect(screen.getByText('Body content')).toBeInTheDocument();
   });
 });

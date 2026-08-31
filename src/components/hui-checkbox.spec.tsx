@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '@/test/test-utils';
 
-import { HuiCheckbox } from './hui-checkbox';
+import { HuiCheckbox, type HuiCheckboxProps } from './hui-checkbox';
 
 describe('HuiCheckbox', () => {
   it('renders its label', () => {
@@ -28,7 +28,10 @@ describe('HuiCheckbox', () => {
   it('does not fire onChange when readOnly', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    render(<HuiCheckbox label="I agree" onChange={onChange} readOnly />);
+    // Cast bypasses the readOnly/onChange discriminated union (which forbids constructing this
+    // combination at the type level) — this test verifies the runtime guard still holds even for
+    // a caller that ignores the type, e.g. plain JS or a forced override.
+    render(<HuiCheckbox {...({ label: 'I agree', onChange, readOnly: true } as unknown as HuiCheckboxProps)} />);
     await user.click(screen.getByRole('checkbox'));
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -36,7 +39,7 @@ describe('HuiCheckbox', () => {
   it('does not fire onChange when disabled', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
-    render(<HuiCheckbox disabled label="I agree" onChange={onChange} />);
+    render(<HuiCheckbox {...({ disabled: true, label: 'I agree', onChange } as unknown as HuiCheckboxProps)} />);
     await user.click(screen.getByRole('checkbox'));
     expect(onChange).not.toHaveBeenCalled();
   });
