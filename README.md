@@ -6,6 +6,9 @@ This repo is a port of [handy-fluentui](https://github.com/kc2wong/handy-fluentu
 - Automatic mobile adaptation (breakpoint-driven layouts, bottom-sheet drawers, stacking layouts)
 - Imperative `useToast`, `useSpinner`, `useDialog` APIs
 - Light/dark/custom theming with a global toggle shortcut and cross-tab sync
+- A subset of components ship with no hooks of their own and are importable one at a time via
+  their own subpath — usable directly in a React Server Component, with no `HandyShadcnUiProvider`
+  and no client bundle at all. See [Server Components](#server-components).
 
 A live demo of most of the components is available at [kc2wong.github.io/handy-shadcnui](https://kc2wong.github.io/handy-shadcnui/).
 
@@ -62,7 +65,7 @@ Every `Hui*` component is styled with Tailwind utility classes, not shipped CSS 
 
 ### 4. Provider
 
-Wrap your application in `HandyShadcnUiProvider` once at the root. All components and hooks must be descendants of this provider.
+Wrap your application in `HandyShadcnUiProvider` once at the root. All components and hooks must be descendants of this provider — **except** the hook-free subset covered in [Server Components](#server-components), which need no provider (and no client boundary) at all.
 
 ```tsx
 import { HandyShadcnUiProvider } from 'handy-shadcnui';
@@ -70,7 +73,6 @@ import { HandyShadcnUiProvider } from 'handy-shadcnui';
 function App() {
   return (
     <HandyShadcnUiProvider
-      mobileBreakpoint={600}
       theme={{ defaultTheme: 'light' }}
       component={{
         toast: { dismissTimeout: 3000 },
@@ -86,7 +88,7 @@ function App() {
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `mobileBreakpoint` | `number` | `600` | Viewport width (px) at which mobile layout activates |
+| `mobileBreakpoint` | `number` | `768` | Viewport width (px) at which mobile layout activates. Matches Tailwind v4's own default `md` breakpoint (`--breakpoint-md: 48rem`) — every `Hui*` component's responsive markup is styled with `md:`-prefixed Tailwind classes, so **this value must match your app's actual `md` breakpoint** (Tailwind's default, or your own `--breakpoint-md` override) or `useIsMobile()` will disagree with what the CSS itself shows at a given width. |
 | `component` | `Component` | — | Spinner and toast configuration |
 | `theme` | `ThemeConfig` | — | Theme configuration — see below |
 | `loggerConfig` | `{ logMessage? }` | `console.log` | Custom logger |
@@ -199,6 +201,176 @@ Every form input component (`HuiInputText`, `HuiInputDate`, `HuiRadioGroup`, ...
 Horizontal layout automatically collapses to vertical on mobile.
 
 Most input components also accept an `appearance?: 'outline' | 'underline'` prop controlling the input box's visual style (a full box outline vs. just a bottom border), and a `contentBefore` prop for rendering an icon or other content left-aligned inside the input.
+
+---
+
+## Server Components
+
+A subset of components have **no hooks of their own** — nothing inside them calls `useState`, `useEffect`, `useContext`, or any of this library's own hooks (`useIsMobile`, `useTheme`, `useToast`, ...). Imported via their own subpath, they render directly inside a React Server Component with no `'use client'` directive anywhere in your own code, no `HandyShadcnUiProvider`, and no client-side JavaScript shipped for that piece of UI at all.
+
+### Why the subpath import matters
+
+The library build uses `preserveModules` (`dist/` mirrors `src/`'s file layout, one output file per source file), and `package.json` declares a wildcard `exports` map alongside the usual bare-specifier entry. Importing a component from its own subpath —
+
+```tsx
+import { HuiText } from 'handy-shadcnui/components/hui-text';
+```
+
+— evaluates only that one file and its real dependencies. Importing the *same* component from the bare package —
+
+```tsx
+import { HuiText } from 'handy-shadcnui';
+```
+
+— still works fine in an ordinary client-rendered app, but pulls in the whole library's barrel file, including components that call `React.createContext()` at module scope (`HuiAccordion`, the toast/dialog/spinner contexts, shadcn's drawer/carousel primitives). That's harmless in a browser, but crashes the moment it's evaluated with no client ancestor. **Always use the subpath form for a component you intend to render from a genuine Server Component.**
+
+### What "no hooks" doesn't mean
+
+A hook-free component still can't be handed a real event handler by a Server Component — a plain function can't cross the server→client serialization boundary. Each example below either needs no interactivity at all (pure display), or gets it "for free" from a native browser mechanism a Server Component *can* construct directly: a plain `href`, or a `<form action={serverAction}>`. For anything that genuinely needs an `onChange`/`onClick`, wrap the interactive piece in your own small `'use client'` component and pass it only serializable props.
+
+### The components
+
+| Component | Subpath | Caveat |
+|---|---|---|
+| `HuiText`, `HuiLabel`, `HuiTitle1`, `HuiTitle2`, `HuiSubTitle1`, `HuiSubTitle2`, `HuiBody1`, `HuiBody2`, `HuiCaption1`, `HuiCaption2` | `handy-shadcnui/components/hui-text` | None — always hook-free |
+| `HuiDivider` | `handy-shadcnui/components/hui-divider` | None — always hook-free |
+| `HuiCard`, `HuiCardHeader`, `HuiCardPreview`, `HuiCardFooter` | `handy-shadcnui/components/hui-card` | None — always hook-free |
+| `HuiButton`, `HuiIconButton` | `handy-shadcnui/components/hui-button` | Only when rendered with no `onClick` (e.g. `type="submit"` inside a `<form action={serverAction}>`) |
+| `HuiNavLinkButton` | `handy-shadcnui/components/hui-button` | None — carries no event-handler props at all, only `href` |
+| `HuiTag` | `handy-shadcnui/components/hui-tag` | Only with `removeHref` (a string) or no removal affordance at all — `onClick`/`onRemove` need a client boundary |
+| `HuiTooltip` | `handy-shadcnui/components/hui-tooltip` | Only in the default hover mode (`showOn` omitted or `'hover'`) — `showOn="click"` owns real state |
+| `HuiBreadcrumb` | `handy-shadcnui/components/hui-breadcrumb` | Only when given an explicit `items` array **and** `collapsable={false}` — the default (context-driven, collapsible) trail needs a client boundary |
+| `HuiTableCore`, `HuiColumn`, `HuiTableRow`, `HuiTableColumn` | `handy-shadcnui/components/hui-table-core` | Static-mode rows (not the `data` + `builder`/`formatter` form) with navigation-mode pagination/sort (an `href`-building config, not an `onPageOrSort` callback) |
+| `HuiMenuBar` and its menu/item subcomponents | `handy-shadcnui/components/hui-menu-bar` | None at this component's own level — the underlying shadcn Menubar primitive is a nested client reference that manages its own open state |
+
+Every other component (every `Hui*Input*`, `HuiCheckbox`, `HuiSwitch`, `HuiRadioGroup`, `HuiDrawer`, `HuiAccordion`, `HuiToggle`, `HuiTable` itself, ...) calls a hook somewhere in its own render path and needs a real `'use client'` boundary somewhere above it, same as always.
+
+### Examples
+
+**Static text and layout**
+
+```tsx
+// app/profile/page.tsx — a genuine Server Component, no directive needed
+import { HuiText, HuiCaption1 } from 'handy-shadcnui/components/hui-text';
+import { HuiDivider } from 'handy-shadcnui/components/hui-divider';
+import { HuiCard, HuiCardHeader, HuiCardFooter } from 'handy-shadcnui/components/hui-card';
+
+export default async function ProfilePage() {
+  const user = await getUser(); // however your app fetches data server-side
+
+  return (
+    <HuiCard>
+      <HuiCardHeader header={user.name} description={user.email} />
+      <HuiDivider>Details</HuiDivider>
+      <HuiText type="body1" text={`Joined ${user.joinedAt}`} />
+      <HuiCardFooter action={<HuiCaption1 text={user.role} />} />
+    </HuiCard>
+  );
+}
+```
+
+**A Server Action-backed button** (no client JS at all for the button itself)
+
+```tsx
+import { HuiButton } from 'handy-shadcnui/components/hui-button';
+
+async function deleteItem(formData: FormData) {
+  'use server';
+  await db.item.delete({ id: formData.get('id') as string });
+}
+
+export default function DeleteForm({ id }: { id: string }) {
+  return (
+    <form action={deleteItem}>
+      <input type="hidden" name="id" value={id} />
+      <HuiButton appearance="outline" type="submit">Delete</HuiButton>
+    </form>
+  );
+}
+```
+
+**Navigation links and a removable filter tag, from a Server Component**
+
+```tsx
+import { HuiNavLinkButton } from 'handy-shadcnui/components/hui-button';
+import { HuiTag } from 'handy-shadcnui/components/hui-tag';
+
+export default async function SearchToolbar({ appliedFilter }: { appliedFilter?: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      {appliedFilter && <HuiTag label={appliedFilter} removeHref="/search" />}
+      <HuiNavLinkButton href="/search?page=2">Next page</HuiNavLinkButton>
+    </div>
+  );
+}
+```
+
+**A breadcrumb built server-side, without a `BreadcrumbProvider`**
+
+```tsx
+import { HuiBreadcrumb } from 'handy-shadcnui/components/hui-breadcrumb';
+
+export default function OrderBreadcrumb({ orderId }: { orderId: string }) {
+  return (
+    <HuiBreadcrumb
+      collapsable={false}
+      items={[
+        { label: 'Home', href: '/' },
+        { label: 'Orders', href: '/orders' },
+        { label: `Order #${orderId}` },
+      ]}
+    />
+  );
+}
+```
+
+**A data table with server-built pagination — zero client JS for the whole table**
+
+```tsx
+import {
+  HuiTableCore,
+  HuiTableRow,
+  HuiTableColumn,
+} from 'handy-shadcnui/components/hui-table-core';
+
+export default async function OrdersTable({
+  searchParams,
+}: {
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
+  const offset = Number(searchParams.offset ?? 0);
+  const pageSize = 20;
+  const { items, total } = await findOrders({ offset, limit: pageSize });
+
+  return (
+    <HuiTableCore
+      columns={[
+        { field: 'id', header: 'Order ID' },
+        { field: 'customer', header: 'Customer' },
+        { field: 'total', header: 'Total', align: 'right' },
+      ]}
+      onPageOrSort={{
+        basePath: '/orders',
+        offset,
+        pageSize,
+        pageSizeOption: [10, 20, 50],
+        totalRecord: total,
+        searchParams,
+      }}
+    >
+      {items.map((order) => (
+        <HuiTableRow key={order.id}>
+          <HuiTableColumn field="id">{order.id}</HuiTableColumn>
+          <HuiTableColumn field="customer">{order.customer}</HuiTableColumn>
+          <HuiTableColumn field="total">{order.total}</HuiTableColumn>
+        </HuiTableRow>
+      ))}
+    </HuiTableCore>
+  );
+}
+```
+
+Clicking a pagination link here is a plain `<a href="/orders?offset=20">` navigation — the whole table, including sort/pagination controls and their hover tooltips, needs no client boundary anywhere.
 
 ---
 
@@ -570,9 +742,31 @@ Each item's own `label` is hidden; use the group-level `label` instead.
 
 ---
 
+### `HuiTag`
+
+Small pill for displaying a single clickable or removable value, e.g. an active filter. `onClick`, `onRemove`, and `removeHref` are mutually exclusive — provide none for a plain, non-interactive tag.
+
+```tsx
+<HuiTag label="Status: Active" onRemove={() => clearFilter('status')} />
+
+{/* removeHref is a plain string, not a function — safe to construct from a Server Component */}
+<HuiTag label="Status: Active" removeHref="/search?status=" />
+```
+
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | Text displayed on the tag |
+| `size` | `'small' \| 'medium' \| 'large'` | No | Defaults to `'medium'` |
+| `onClick` | `() => void` | No | Makes the whole tag clickable. Mutually exclusive with `onRemove`/`removeHref`. |
+| `onRemove` | `() => void` | No | Renders a trailing "×" that fires this callback. Mutually exclusive with `onClick`/`removeHref`. |
+| `removeHref` | `string` | No | Renders the whole tag as a real anchor navigating here instead of firing a callback. Mutually exclusive with `onClick`/`onRemove`. See [Server Components](#server-components). |
+| `className` | `string` | No | Custom CSS class |
+
+---
+
 ### `HuiTable` / `HuiColumn`
 
-Data table driven by `HuiColumn` children. Supports sorting and pagination with horizontal scroll.
+Data table driven by `HuiColumn` children. Supports sorting and pagination with horizontal scroll. `HuiTable` is a thin wrapper around `HuiTableCore` that adds automatic local sort-state tracking for callback mode — see [Server Components](#server-components) for `HuiTableCore`'s own static-mode/navigation-mode form, usable with no client boundary at all.
 
 ```tsx
 <HuiTable
@@ -621,7 +815,7 @@ Data table driven by `HuiColumn` children. Supports sorting and pagination with 
 | `headerStyle` | `CSSProperties` | No | Header-cell-specific styles |
 | `headerEllipsis` | `boolean` | No | Truncate long header text with ellipsis |
 
-**`PaginationProps`**
+**`HuiPaginationProps`**
 
 | Prop | Type | Required | Description |
 |------|------|----------|-------------|
@@ -631,6 +825,8 @@ Data table driven by `HuiColumn` children. Supports sorting and pagination with 
 | `pageSizeOption` | `number[]` | Yes | Available page size choices |
 | `position` | `'top' \| 'bottom'` | No | Defaults to `'bottom'` |
 | `fastForwardPage` | `number` | No | Pages to jump on `<<` / `>>`. Defaults to `5`. |
+
+Passing a `HuiPaginationNavProps` object (`{ basePath, searchParams, ...HuiPaginationProps }`) as `onPageOrSort` instead of a callback switches every pagination control and sortable column header to real `<a href>` links built from that config — this is navigation mode, and (together with `HuiTableCore`'s static-mode children) is what makes the whole table renderable with no client boundary; see [Server Components](#server-components).
 
 ---
 
@@ -706,14 +902,16 @@ Flex row of action buttons. Collapses to a full-width stacked column on mobile.
 
 ---
 
-### `HuiButton` / `HuiIconButton`
+### `HuiButton` / `HuiIconButton` / `HuiNavLinkButton`
 
-Button with appearance/size/icon. `HuiIconButton` is a thin wrapper that always renders icon-only (no children) and defaults to a `subtle` appearance, for toolbar/close-button usage.
+Button with appearance/size/icon. `HuiIconButton` is a thin wrapper that always renders icon-only (no children) and defaults to a `subtle` appearance, for toolbar/close-button usage. `HuiNavLinkButton` renders the same visual surface as a plain `<a href>` instead of a `<button>` — it carries no event-handler props at all (only `href`), so it's safe to construct from a Server Component; see [Server Components](#server-components).
 
 ```tsx
 <HuiButton appearance="primary" onClick={onSave}>Save</HuiButton>
 
 <HuiIconButton aria-label="Close" icon={<X className="h-4 w-4" />} onClick={onClose} />
+
+<HuiNavLinkButton appearance="outline" href="/orders?page=2">Next page</HuiNavLinkButton>
 ```
 
 **`HuiButton` props**
@@ -727,6 +925,8 @@ Button with appearance/size/icon. `HuiIconButton` is a thin wrapper that always 
 | `children` | `ReactNode` | No | Button label |
 
 `HuiIconButton` takes the same props minus `children`/`iconPosition`, with `icon` and `aria-label` required.
+
+`HuiNavLinkButton` takes the same visual props (`appearance`, `size`, `icon`, `iconPosition`, `children`) plus a required `href`, and every other standard anchor attribute except event handlers (`onClick` and friends are stripped from its prop type — there's nothing to attach a handler to without a client boundary anyway).
 
 ---
 
@@ -955,9 +1155,21 @@ A horizontal bar of dropdown menus, e.g. a desktop-app-style File/Edit/View menu
 
 ### `HuiBreadcrumb`
 
-Renders the current trail from `useBreadcrumb()`. The last item is shown as the current page; earlier items without an action are non-interactive labels. Once there are at least 3 items, clicking the last item toggles a collapsed first > … > last view.
+Renders a trail of items. The last item is shown as the current page; earlier items without a `href`/`action` are non-interactive labels. With 3+ items and `collapsable` (the default), clicking the last item toggles a collapsed first > … > last view.
+
+Two ways to supply the trail: an explicit `items` prop (plain data — `label`/`href`, or `label`/`action` — a Server Component can construct this directly), or omit `items` and drive it through `useBreadcrumb()`'s imperative `start()`/`append()` API instead, which requires a `BreadcrumbProvider` ancestor.
 
 ```tsx
+// Explicit items — no BreadcrumbProvider needed
+<HuiBreadcrumb
+  items={[
+    { label: 'Home', href: '/' },
+    { label: 'Settings', href: '/settings' },
+    { label: 'Profile' },
+  ]}
+/>
+
+// Context-driven, inside a BreadcrumbProvider
 const breadcrumb = useBreadcrumb();
 
 breadcrumb.start({ label: () => 'Home', action: () => navigate('/') });
@@ -966,7 +1178,15 @@ breadcrumb.append({ label: () => 'Settings', action: () => navigate('/settings')
 <HuiBreadcrumb />
 ```
 
-`HuiBreadcrumb` takes no props — it's entirely driven by `useBreadcrumb()`.
+| Prop | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `HuiBreadcrumbItem[]` | No | Explicit trail. Falls back to `useBreadcrumb()`'s own trail when omitted. |
+| `collapsable` | `boolean` | No | Whether the trail is allowed to collapse once it has 3+ items. Defaults to `true`. |
+| `isCollapsed` | `boolean` | No | Initial collapsed state when `collapsable` is `true`. Defaults to `false` (expanded). Ignored (and disallowed by the type) when `collapsable` is `false`. |
+
+`HuiBreadcrumbItem` is `{ tag?: string; label: string | (() => string); href?: string; action?: () => void }` — provide at most one of `href`/`action`.
+
+With `items` provided **and** `collapsable={false}`, `HuiBreadcrumb` renders with no hooks at all — safe for a genuine Server Component; see [Server Components](#server-components).
 
 ---
 

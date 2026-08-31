@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '@/test/test-utils';
 
-import { HuiInputTime } from './hui-input-time';
+import { HuiInputTime, type HuiInputTimeProps } from './hui-input-time';
 
 describe('HuiInputTime', () => {
   it('renders the formatted 24-hour value', () => {
@@ -60,12 +60,17 @@ describe('HuiInputTime', () => {
   it('renders as read-only without arrows responding', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();
+    // Cast bypasses the readOnly/onChange discriminated union (which forbids constructing this
+    // combination at the type level) — this test verifies the runtime guard still holds even for
+    // a caller that ignores the type, e.g. plain JS or a forced override.
     const { container } = render(
       <HuiInputTime
-        label="Shift Start"
-        onChange={onChange}
-        readOnly
-        value={{ hour: 9, minute: 30, second: 0 }}
+        {...({
+          label: 'Shift Start',
+          onChange,
+          readOnly: true,
+          value: { hour: 9, minute: 30, second: 0 },
+        } as unknown as HuiInputTimeProps)}
       />
     );
     const up = container.querySelector('.lucide-chevron-up');

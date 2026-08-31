@@ -39,15 +39,7 @@ describe('HuiInputDropdown', () => {
   });
 
   it('renders as disabled', () => {
-    render(
-      <HuiInputDropdown
-        disabled
-        label="Country"
-        onChange={vi.fn()}
-        options={options}
-        value={null}
-      />
-    );
+    render(<HuiInputDropdown disabled label="Country" options={options} value={null} />);
     expect(screen.getByRole('combobox')).toBeDisabled();
   });
 
@@ -57,5 +49,18 @@ describe('HuiInputDropdown', () => {
     render(<HuiInputDropdown label="Country" onChange={onChange} options={options} value="hk" />);
     await user.click(screen.getByTestId('eraser-icon'));
     expect(onChange).toHaveBeenCalledWith(null);
+  });
+
+  it('renders contentBefore inside the trigger', () => {
+    render(
+      <HuiInputDropdown
+        contentBefore={<span data-testid="leading-icon" />}
+        label="Country"
+        onChange={vi.fn()}
+        options={options}
+        value={null}
+      />
+    );
+    expect(screen.getByTestId('leading-icon')).toBeInTheDocument();
   });
 });

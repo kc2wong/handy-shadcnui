@@ -71,8 +71,12 @@ function isEditableTarget(target: EventTarget | null) {
 
 // ─── Provider ────────────────────────────────────────────────────────────────
 
+// mobileBreakpoint matches Tailwind v4's own default `md` breakpoint (--breakpoint-md: 48rem =
+// 768px) — see HandyShadcnUiConfig's own doc comment (handy-shadcn-ui-context.ts) for why this
+// has to stay in sync with the consuming app's Tailwind config rather than being an arbitrary
+// number.
 const defaultHandyShadCnUiConfig = {
-  mobileBreakpoint: 600,
+  mobileBreakpoint: 768,
   supportedLanguage: { iso: 'en', name: 'English' },
   themeStorageKey: 'theme',
 };
@@ -98,6 +102,13 @@ const HandyShadcnUiProvider = ({
   } = themeConfig ?? {};
 
   const [selectedTheme, setSelectedTheme] = useState<ThemeType>(() => {
+    // No window/localStorage under SSR (or any other non-browser render target) — fall back to
+    // the configured default and let the client-side re-render after hydration pick up the
+    // stored/system preference instead of crashing the server render.
+    if (typeof window === 'undefined') {
+      return defaultTheme ?? 'light';
+    }
+
     const storedTheme = localStorage.getItem(storageKey);
     if (isThemeType(storedTheme)) {
       return storedTheme;

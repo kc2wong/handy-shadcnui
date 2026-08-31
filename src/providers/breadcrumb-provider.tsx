@@ -8,15 +8,12 @@ import { HuiBreadcrumbContext, type BreadcrumbItem } from '@/contexts/breadcrumb
  */
 const BreadcrumbProvider = ({ children }: { children: ReactNode }) => {
   const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
-  const [isCollapsed, setIsCollapsed] = useState(false);
 
   return (
     <HuiBreadcrumbContext.Provider
       value={{
         items: breadcrumbItems,
         setItems: setBreadcrumbItems,
-        isCollapsed,
-        setIsCollapsed,
       }}
     >
       {children}

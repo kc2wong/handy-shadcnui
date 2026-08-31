@@ -5,6 +5,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/shadcn/ui/radio-group';
 import { cn } from '@/lib/utils';
 
 import { withInputField, type FieldLayoutProps } from './with-input-field';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 // Define a pure, independent prop type supported by both FluentUI and shadcn
 interface HuiRadioProps {
@@ -116,17 +117,19 @@ const RawInputRadio: React.FC<
   );
 };
 
-const EnhancedInputRadio = withInputField(RawInputRadio);
+const EnhancedInputRadioD = withInputField(RawInputRadio);
+const EnhancedInputRadioM = withInputField(RawInputRadio);
 
-const HuiRadioGroup: React.FC<HuiRadioGroupProps> = (props) => {
+const HuiRadioGroupD: React.FC<HuiRadioGroupProps> = (props) => {
   const { layout = 'vertical', labelWidth = 'auto', ...rest } = props;
 
   return layout === 'vertical' ? (
     // no labelWidth for vertical
-    <EnhancedInputRadio {...rest} layout="vertical" radioListLayout="horizontal" />
+    <EnhancedInputRadioD {...rest} isMobile={false} layout="vertical" radioListLayout="horizontal" />
   ) : (
-    <EnhancedInputRadio
+    <EnhancedInputRadioD
       {...rest}
+      isMobile={false}
       labelWidth={labelWidth}
       layout="horizontal"
       radioListLayout="vertical"
@@ -134,5 +137,27 @@ const HuiRadioGroup: React.FC<HuiRadioGroupProps> = (props) => {
   );
 };
 
-export { HuiRadioGroup, HuiRadio };
+const HuiRadioGroupM: React.FC<HuiRadioGroupProps> = (props) => {
+  const { layout = 'vertical', labelWidth = 'auto', ...rest } = props;
+
+  return layout === 'vertical' ? (
+    // no labelWidth for vertical
+    <EnhancedInputRadioM {...rest} isMobile={true} layout="vertical" radioListLayout="horizontal" />
+  ) : (
+    <EnhancedInputRadioM
+      {...rest}
+      isMobile={true}
+      labelWidth={labelWidth}
+      layout="horizontal"
+      radioListLayout="vertical"
+    />
+  );
+};
+
+const HuiRadioGroup: React.FC<HuiRadioGroupProps> = (props) => {
+  const isMobile = useIsMobile();
+  return isMobile ? <HuiRadioGroupM {...props} /> : <HuiRadioGroupD {...props} />;
+};
+
+export { HuiRadioGroup, HuiRadioGroupD, HuiRadioGroupM, HuiRadio };
 export type { HuiRadioGroupProps, HuiRadioProps };

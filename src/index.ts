@@ -32,6 +32,7 @@ export { HuiAccordion, HuiAccordionItem } from './components/hui-accordion';
 export type { HuiAccordionProps, HuiAccordionItemProps } from './components/hui-accordion';
 
 export { HuiBreadcrumb } from './components/hui-breadcrumb';
+export type { HuiBreadcrumbItem, HuiBreadcrumbProps } from './components/hui-breadcrumb';
 
 export { HuiButtonPanel } from './components/hui-button-panel';
 export type { HuiButtonPanelProps } from './components/hui-button-panel';
@@ -47,7 +48,7 @@ export type {
 export { HuiDivider } from './components/hui-divider';
 export type { HuiDividerProps } from './components/hui-divider';
 
-export { HuiDrawer, HuiDrawerHeader, HuiDrawerBody } from './components/hui-drawer';
+export { HuiDrawer, HuiDrawerD, HuiDrawerM, HuiDrawerHeader, HuiDrawerBody } from './components/hui-drawer';
 export type {
   HuiDrawerProps,
   HuiDrawerHeaderProps,
@@ -80,13 +81,25 @@ export type {
 export { HuiTab, HuiTabList } from './components/hui-tab';
 export type { HuiTabProps, HuiTabListProps } from './components/hui-tab';
 
-export { HuiTable, HuiColumn } from './components/hui-table';
+export { HuiTableCore, HuiColumn, HuiTableRow, HuiTableColumn } from './components/hui-table-core';
+export { HuiTable } from './components/hui-table';
 export type {
   HuiTableProps,
+  HuiTableCoreProps,
+  ResolvedSort,
+  SortDirection,
   HuiColumnProps,
-  PaginationProps,
+  HuiTableColumnDef,
+  HuiTableRowProps,
+  HuiTableColumnProps,
+  HuiPaginationProps,
+  HuiPaginationNavProps,
+  HuiTableNavParamNames,
   HuiTableLabel,
-} from './components/hui-table';
+} from './components/hui-table-core';
+
+export { HuiTag } from './components/hui-tag';
+export type { HuiTagProps, HuiTagSize } from './components/hui-tag';
 
 export { HuiImageCarousel } from './components/hui-image-carousel';
 export type { HuiImageCarouselProps } from './components/hui-image-carousel';
@@ -112,8 +125,8 @@ export type { HuiTextProps, HuiTextType, HuiTextVariantProps } from './component
 export { withInputField } from './components/with-input-field';
 export type { FieldLayoutProps, InputAppearance } from './components/with-input-field';
 
-export { HuiButton, HuiIconButton } from './components/hui-button';
-export type { HuiButtonProps, HuiIconButtonProps } from './components/hui-button';
+export { HuiButton, HuiIconButton, HuiNavLinkButton } from './components/hui-button';
+export type { HuiButtonProps, HuiIconButtonProps, HuiNavLinkButtonProps } from './components/hui-button';
 
 export { HuiToggle } from './components/hui-toggle';
 export type { HuiToggleProps } from './components/hui-toggle';
@@ -121,35 +134,48 @@ export type { HuiToggleProps } from './components/hui-toggle';
 export { HuiCheckbox } from './components/hui-checkbox';
 export type { HuiCheckboxProps } from './components/hui-checkbox';
 
-export { HuiInputDate } from './components/hui-input-date';
+export { HuiInputDate, HuiInputDateD, HuiInputDateM } from './components/hui-input-date';
 export type { HuiInputDateProps } from './components/hui-input-date';
 
-export { HuiInputDropdown } from './components/hui-input-dropdown';
+export {
+  HuiInputDropdown,
+  HuiInputDropdownD,
+  HuiInputDropdownM,
+  HuiMobileDropdown,
+} from './components/hui-input-dropdown';
 export type {
   HuiInputDropdownOption,
   HuiInputDropdownProps,
 } from './components/hui-input-dropdown';
 
-export { HuiInputGroup } from './components/hui-input-group';
+export { HuiInputGroup, HuiInputGroupD, HuiInputGroupM } from './components/hui-input-group';
 export type { HuiInputGroupProps } from './components/hui-input-group';
 
-export { HuiInputMultiLangText } from './components/hui-input-multi-lang';
+export {
+  HuiInputMultiLangText,
+  HuiInputMultiLangTextD,
+  HuiInputMultiLangTextM,
+} from './components/hui-input-multi-lang';
 export type { MultiLangText, HuiInputMultiLangTextProps } from './components/hui-input-multi-lang';
 
-export { HuiInputNumber } from './components/hui-input-number';
+export { HuiInputNumber, HuiInputNumberD, HuiInputNumberM } from './components/hui-input-number';
 export type { HuiInputNumberProps } from './components/hui-input-number';
 
-export { HuiRadioGroup, HuiRadio } from './components/hui-radio';
+export { HuiRadioGroup, HuiRadioGroupD, HuiRadioGroupM, HuiRadio } from './components/hui-radio';
 export type { HuiRadioGroupProps, HuiRadioProps } from './components/hui-radio';
 
 export { HuiSwitch } from './components/hui-switch';
 export type { HuiSwitchProps } from './components/hui-switch';
 
-export { HuiInputText } from './components/hui-input-text';
+export { HuiInputText, HuiInputTextD, HuiInputTextM } from './components/hui-input-text';
 export type { HuiInputTextProps } from './components/hui-input-text';
 
-export { HuiInputTextArea } from './components/hui-input-textarea';
+export {
+  HuiInputTextArea,
+  HuiInputTextAreaD,
+  HuiInputTextAreaM,
+} from './components/hui-input-textarea';
 export type { HuiInputTextAreaProps } from './components/hui-input-textarea';
 
-export { HuiInputTime } from './components/hui-input-time';
+export { HuiInputTime, HuiInputTimeD, HuiInputTimeM } from './components/hui-input-time';
 export type { HuiInputTimeProps, HuiTime } from './components/hui-input-time';

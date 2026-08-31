@@ -2,11 +2,13 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import * as React from 'react';
 
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/shadcn/ui/input-group';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import {
   inputAppearanceClass,
   withInputField,
+  type ConditionalOnChange,
   type FieldLayoutProps,
   type InputAppearance,
 } from './with-input-field';
@@ -18,10 +20,9 @@ import {
  */
 type BaseInputNumberProps = Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  'defaultValue' | 'type' | 'value' | 'onChange' | 'id' | 'min' | 'max'
+  'defaultValue' | 'type' | 'value' | 'onChange' | 'id' | 'min' | 'max' | 'readOnly' | 'disabled'
 > & {
   value: number | null;
-  onChange: (value: number | null) => void;
   /** When false, the minus key is blocked. Defaults to true. */
   allowNegative?: boolean;
   /** Formats the display value when unfocused. */
@@ -34,7 +35,8 @@ type BaseInputNumberProps = Omit<
   className?: string;
   /** Custom CSS styles for the number input root. */
   style?: React.CSSProperties;
-} & (
+} & ConditionalOnChange<(value: number | null) => void> &
+  (
     | {
         step?: undefined;
         /** Number of decimal places allowed. Defaults to 0. */
@@ -51,7 +53,9 @@ type BaseInputNumberProps = Omit<
       }
   );
 
-const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props) => {
+const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string; isMobile?: boolean }> = (
+  props
+) => {
   const {
     value,
     onChange,
@@ -65,12 +69,16 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
     max,
     className,
     style,
-    disabled,
-    readOnly,
     contentBefore,
     appearance,
+    // Not used by this component — discarded here rather than left in `...rest`, which is
+    // spread onto the underlying <input>, where an unrecognized `isMobile` attribute would
+    // otherwise trigger a React DOM warning.
+    isMobile: _isMobile,
     ...rest
   } = props;
+  const readOnly = props.readOnly ?? false;
+  const disabled = props.disabled ?? false;
 
   const [isFocused, setIsFocused] = React.useState(false);
   const [inputValue, setInputValue] = React.useState<string>(
@@ -118,16 +126,19 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (readOnly || disabled) {
+      return;
+    }
     const val = e.target.value;
     if (val === '' || val === '-' || val === '.') {
       setInputValue(val);
-      onChange(null);
+      onChange?.(null);
       return;
     }
     const numberValue = parseFloat(val);
     if (!isNaN(numberValue)) {
       setInputValue(val);
-      onChange(numberValue);
+      onChange?.(numberValue);
     }
   };
 
@@ -138,11 +149,13 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     setIsFocused(false);
-    if (inputValue === '-' || inputValue === '.') {
-      setInputValue('');
-      onChange(null);
-    } else if (inputValue.endsWith('.')) {
-      setInputValue(inputValue.slice(0, -1));
+    if (!readOnly && !disabled) {
+      if (inputValue === '-' || inputValue === '.') {
+        setInputValue('');
+        onChange?.(null);
+      } else if (inputValue.endsWith('.')) {
+        setInputValue(inputValue.slice(0, -1));
+      }
     }
     onBlur?.(e);
   };
@@ -164,7 +177,7 @@ const RawInputNumber: React.FC<BaseInputNumberProps & { id?: string }> = (props)
       if (direction < 0 && min !== undefined && next < min) {
         return;
       }
-      onChange(next);
+      onChange?.(next);
     };
 
     const arrowClass = (enabled: boolean) =>
@@ -229,13 +242,39 @@ const EnhancedInputNumber = withInputField(RawInputNumber);
 
 /** Props for HuiInputNumber. */
 type HuiInputNumberProps = BaseInputNumberProps & FieldLayoutProps;
-/** Number input with keystroke filtering. Set step to enable spin-button mode (up/down controls, typing disabled). */
-const HuiInputNumber: React.FC<HuiInputNumberProps> = (props) => {
-  const { value, onChange, ...rest } = props;
-  const onClear = value !== null ? () => onChange(null) : undefined;
 
-  return <EnhancedInputNumber {...rest} onChange={onChange} onClear={onClear} value={value} />;
+const HuiInputNumberCore: React.FC<HuiInputNumberProps & { isMobile: boolean }> = ({
+  // No longer forwarded anywhere — withInputField's own layout is CSS-driven now (see
+  // with-input-field.tsx) — but HuiInputNumberD/M (below) still pass it, so it stays in the type
+  // rather than touching the D/M split itself.
+  isMobile: _isMobile,
+  ...props
+}) => {
+  const { value, onChange } = props;
+  const onClear =
+    value !== null && !props.readOnly && !props.disabled ? () => onChange?.(null) : undefined;
+
+  return <EnhancedInputNumber {...props} onClear={onClear} />;
 };
 
-export { HuiInputNumber };
+/** Desktop layout. */
+const HuiInputNumberD: React.FC<HuiInputNumberProps> = (props) => (
+  <HuiInputNumberCore {...props} isMobile={false} />
+);
+
+/** Mobile layout. */
+const HuiInputNumberM: React.FC<HuiInputNumberProps> = (props) => (
+  <HuiInputNumberCore {...props} isMobile={true} />
+);
+
+/** Number input with keystroke filtering. Set step to enable spin-button mode (up/down controls,
+ * typing disabled). Picks HuiInputNumberD or HuiInputNumberM via useIsMobile() — use those
+ * directly instead when the viewport is already known, which also skips the useIsMobile()/
+ * HandyShadcnUiProvider requirement entirely. */
+const HuiInputNumber: React.FC<HuiInputNumberProps> = (props) => {
+  const isMobile = useIsMobile();
+  return isMobile ? <HuiInputNumberM {...props} /> : <HuiInputNumberD {...props} />;
+};
+
+export { HuiInputNumber, HuiInputNumberD, HuiInputNumberM };
 export type { HuiInputNumberProps };

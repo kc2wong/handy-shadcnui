@@ -36,11 +36,15 @@ type RawInputGroupProps = {
   style?: React.CSSProperties;
   readOnly?: boolean;
   disabled?: boolean;
+  isMobile?: boolean;
 };
 
-const RawInputGroup: React.FC<RawInputGroupProps> = ({ items, className, style }) => {
-  const isMobile = useIsMobile();
-
+const RawInputGroup: React.FC<RawInputGroupProps> = ({
+  items,
+  className,
+  style,
+  isMobile = false,
+}) => {
   return (
     <div
       className={cn('flex w-full', isMobile ? 'flex-col gap-1' : 'flex-row gap-4', className)}
@@ -69,15 +73,10 @@ const RawInputGroup: React.FC<RawInputGroupProps> = ({ items, className, style }
 
 const EnhancedInputGroup = withInputField(RawInputGroup);
 
-/**
- * Groups multiple inputs under one shared label with weighted flex distribution. Items stack
- * vertically on mobile regardless of weight. Each item's own label is hidden — the group label
- * takes over — while each item keeps its own error/info message area.
- */
-const HuiInputGroup = <T extends GroupableInputProps<string | number | Date>>(
-  props: HuiInputGroupProps<T>
+const HuiInputGroupCore = <T extends GroupableInputProps<string | number | Date>>(
+  props: HuiInputGroupProps<T> & { isMobile: boolean }
 ): React.ReactElement => {
-  const { items, className, style } = props;
+  const { items, className, style, isMobile } = props;
 
   const hasValue = items.some(({ element }) => {
     const val = element.props.value;
@@ -93,6 +92,7 @@ const HuiInputGroup = <T extends GroupableInputProps<string | number | Date>>(
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       {...(props as any)}
       className={className}
+      isMobile={isMobile}
       noMessage
       onClear={onClear}
       style={style}
@@ -100,5 +100,29 @@ const HuiInputGroup = <T extends GroupableInputProps<string | number | Date>>(
   );
 };
 
-export { HuiInputGroup };
+/** Desktop layout — items laid out in a row, weighted by `weight`. */
+const HuiInputGroupD = <T extends GroupableInputProps<string | number | Date>>(
+  props: HuiInputGroupProps<T>
+): React.ReactElement => <HuiInputGroupCore {...props} isMobile={false} />;
+
+/** Mobile layout — items stack vertically regardless of `weight`. */
+const HuiInputGroupM = <T extends GroupableInputProps<string | number | Date>>(
+  props: HuiInputGroupProps<T>
+): React.ReactElement => <HuiInputGroupCore {...props} isMobile={true} />;
+
+/**
+ * Groups multiple inputs under one shared label with weighted flex distribution. Items stack
+ * vertically on mobile regardless of weight. Each item's own label is hidden — the group label
+ * takes over — while each item keeps its own error/info message area. Picks HuiInputGroupD or
+ * HuiInputGroupM via useIsMobile() — use those directly instead when the viewport is already
+ * known, which also skips the useIsMobile()/HandyShadcnUiProvider requirement entirely.
+ */
+const HuiInputGroup = <T extends GroupableInputProps<string | number | Date>>(
+  props: HuiInputGroupProps<T>
+): React.ReactElement => {
+  const isMobile = useIsMobile();
+  return isMobile ? <HuiInputGroupM {...props} /> : <HuiInputGroupD {...props} />;
+};
+
+export { HuiInputGroup, HuiInputGroupD, HuiInputGroupM };
 export type { HuiInputGroupProps };

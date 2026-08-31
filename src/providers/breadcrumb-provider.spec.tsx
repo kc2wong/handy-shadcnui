@@ -16,7 +16,6 @@ const BreadcrumbConsumer = () => {
       <div data-testid="item-count">{breadcrumb.items.length}</div>
       <div data-testid="items">{breadcrumb.items.map((i) => i.label()).join(', ')}</div>
       <div data-testid="tags">{breadcrumb.items.map((i) => i.tag).join(', ')}</div>
-      <div data-testid="is-collapsed">{String(breadcrumb.isCollapsed)}</div>
       <button
         onClick={() => breadcrumb.start({ label: () => 'Home', tag: 'home', action: () => {} })}
       >
@@ -26,7 +25,6 @@ const BreadcrumbConsumer = () => {
         Append
       </button>
       <button onClick={() => breadcrumb.popTill()}>Pop One</button>
-      <button onClick={() => breadcrumb.toggleCollapsed()}>Toggle Collapsed</button>
     </div>
   );
 };
@@ -121,16 +119,5 @@ describe('Breadcrumb system (provider & hook)', () => {
       'useBreadcrumb must be used within BreadcrumbProvider'
     );
     consoleSpy.mockRestore();
-  });
-
-  it('defaults isCollapsed to false and toggles it', () => {
-    renderWithProviders(<BreadcrumbConsumer />);
-    expect(screen.getByTestId('is-collapsed')).toHaveTextContent('false');
-
-    act(() => screen.getByText('Toggle Collapsed').click());
-    expect(screen.getByTestId('is-collapsed')).toHaveTextContent('true');
-
-    act(() => screen.getByText('Toggle Collapsed').click());
-    expect(screen.getByTestId('is-collapsed')).toHaveTextContent('false');
   });
 });

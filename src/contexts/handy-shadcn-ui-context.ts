@@ -37,7 +37,15 @@ type LoggingLevel = 'info' | 'warn' | 'error' | 'debug';
 
 /** Configuration prop of HandyShadcnUiProvider. All fields are optional; sensible defaults are provided. */
 type HandyShadcnUiConfig = {
-  /** Viewport width (px) at which the mobile layout activates. Defaults to 600. */
+  /**
+   * Viewport width (px) at which the mobile layout activates. Defaults to 768, matching Tailwind
+   * v4's own default `md` breakpoint (`--breakpoint-md: 48rem`) — every `Hui*` component's own
+   * responsive markup is styled with `md:`-prefixed Tailwind classes, so this value and your
+   * app's Tailwind breakpoint config need to agree, or `useIsMobile()` (and anything driven by
+   * it) will disagree with what the CSS itself actually shows at a given width. If your app
+   * overrides `--breakpoint-md` (or Tailwind's `md` screen) to something other than 768px, pass
+   * that same value here.
+   */
   mobileBreakpoint?: number;
   component?: Component;
   theme?: ThemeConfig;

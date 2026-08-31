@@ -1,9 +1,10 @@
+import { render as rtlRender } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { render, screen } from '@/test/test-utils';
 
-import { HuiInputText } from './hui-input-text';
+import { HuiInputText, HuiInputTextD, HuiInputTextM } from './hui-input-text';
 
 describe('HuiInputText', () => {
   it('renders its label and value', () => {
@@ -37,17 +38,29 @@ describe('HuiInputText', () => {
   });
 
   it('renders as read-only', () => {
-    render(<HuiInputText label="Name" onChange={vi.fn()} readOnly value="Kelvin" />);
+    render(<HuiInputText label="Name" readOnly value="Kelvin" />);
     expect(screen.getByLabelText('Name')).toHaveAttribute('readonly');
   });
 
   it('renders as disabled', () => {
-    render(<HuiInputText disabled label="Name" onChange={vi.fn()} value="Kelvin" />);
+    render(<HuiInputText disabled label="Name" value="Kelvin" />);
     expect(screen.getByLabelText('Name')).toBeDisabled();
   });
 
   it('shows the error message', () => {
     render(<HuiInputText errorMessage="Required" label="Name" onChange={vi.fn()} value="" />);
     expect(screen.getByText('Required')).toBeInTheDocument();
+  });
+
+  it('HuiInputTextD renders without a HandyShadcnUiProvider ancestor', () => {
+    // Raw testing-library render (not test-utils' wrapped one) — proving no provider is needed
+    // is the whole point of picking a fixed variant over HuiInputText's own useIsMobile() pick.
+    rtlRender(<HuiInputTextD label="Name" onChange={vi.fn()} value="Kelvin" />);
+    expect(screen.getByLabelText('Name')).toHaveValue('Kelvin');
+  });
+
+  it('HuiInputTextM renders without a HandyShadcnUiProvider ancestor', () => {
+    rtlRender(<HuiInputTextM label="Name" onChange={vi.fn()} value="Kelvin" />);
+    expect(screen.getByLabelText('Name')).toHaveValue('Kelvin');
   });
 });

@@ -16,15 +16,14 @@ type HuiTabProps<T extends HuiTabValue = HuiTabValue> = {
   children?: React.ReactNode;
 };
 
-const TAB_MARKER = Symbol.for('HuiTab');
-
 /** Config-carrier for a single tab. Must be a direct child of HuiTabList. Renders nothing itself. */
-const HuiTab = Object.assign(<T extends HuiTabValue>(_props: HuiTabProps<T>) => null, {
-  _marker: TAB_MARKER,
-});
+const HuiTab = <T extends HuiTabValue>(_props: HuiTabProps<T>) => null;
 
 /** Data passed to onTabSelect, narrowed to T. */
 type HuiSelectTabData<T extends HuiTabValue> = { value: T };
+
+/** A JSX element created by HuiTab — the only element type HuiTabList accepts as a child. */
+type HuiTabElement<T extends HuiTabValue> = React.ReactElement<HuiTabProps<T>, typeof HuiTab>;
 
 /** Props for HuiTabList. selectedValue and onTabSelect are typed to T. */
 type HuiTabListProps<T extends HuiTabValue = HuiTabValue> = {
@@ -34,7 +33,7 @@ type HuiTabListProps<T extends HuiTabValue = HuiTabValue> = {
   vertical?: boolean;
   className?: string;
   style?: React.CSSProperties;
-  children: React.ReactNode;
+  children: HuiTabElement<T> | HuiTabElement<T>[];
 };
 
 /**
@@ -48,13 +47,12 @@ const HuiTabList = <T extends HuiTabValue>(props: HuiTabListProps<T>) => {
 
   const isVertical = !isMobile && vertical;
 
+  // Every child is expected to be a HuiTab (see its doc comment); filtering by React.isValidElement
+  // alone — rather than checking child.type against HuiTab — also keeps this working when the
+  // children are constructed by a Server Component, where child.type is an unresolved client
+  // reference rather than the real HuiTab function.
   const tabs = React.Children.toArray(children)
-    .filter(
-      (child): child is React.ReactElement<HuiTabProps<T>> =>
-        React.isValidElement(child) &&
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (child.type as any)?._marker === TAB_MARKER
-    )
+    .filter((child): child is React.ReactElement<HuiTabProps<T>> => React.isValidElement(child))
     .map((child) => ({
       props: child.props,
       value: (child.props.value ?? child.props.name) as T,

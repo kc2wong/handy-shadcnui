@@ -9,17 +9,17 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 import { HuiIconButton } from './hui-button';
-import { HuiDrawer, HuiDrawerHeader, HuiDrawerBody } from './hui-drawer';
+import { HuiDrawerM, HuiDrawerHeader, HuiDrawerBody } from './hui-drawer';
 import {
   inputAppearanceClass,
   withInputField,
+  type ConditionalOnChange,
   type FieldLayoutProps,
   type InputAppearance,
 } from './with-input-field';
 
 type BaseInputDateProps = {
   value: Date | null;
-  onChange: (date: Date | null) => void;
   /** Custom date formatter. Defaults to Date.toLocaleDateString(). */
   formatter?: (date: Date | null) => string;
   placeholder?: string;
@@ -31,10 +31,7 @@ type BaseInputDateProps = {
   className?: string;
   /** Custom CSS styles for the date picker root. */
   style?: React.CSSProperties;
-  /** When true, the calendar popup/drawer is suppressed and the field renders as plain read-only text. */
-  readOnly?: boolean;
-  disabled?: boolean;
-};
+} & ConditionalOnChange<(date: Date | null) => void>;
 
 const defaultFormatter = (date: Date | null) => (date ? date.toLocaleDateString() : '');
 
@@ -74,6 +71,7 @@ const RawInputDate: React.FC<
   BaseInputDateProps & {
     id?: string;
     drawerTitle?: string;
+    isMobile?: boolean;
   }
 > = (props) => {
   const {
@@ -84,13 +82,13 @@ const RawInputDate: React.FC<
     placeholder,
     className,
     style,
-    readOnly,
-    disabled,
     drawerTitle,
     contentBefore,
     appearance,
+    isMobile = false,
   } = props;
-  const isMobile = useIsMobile();
+  const readOnly = props.readOnly ?? false;
+  const disabled = props.disabled ?? false;
   const [open, setOpen] = React.useState(false);
   // Popover's default per-trigger anchoring would align to whichever of the two triggers
   // (textbox or icon) was clicked; pin it to the whole group instead for a consistent position.
@@ -131,7 +129,12 @@ const RawInputDate: React.FC<
     <Calendar
       mode="single"
       onSelect={(date) => {
-        onChange(date ?? null);
+        // readOnly already returns early above, before this ever renders — disabled doesn't,
+        // since the calendar itself has no notion of "disabled".
+        if (disabled) {
+          return;
+        }
+        onChange?.(date ?? null);
         setOpen(false);
       }}
       selected={value ?? undefined}
@@ -165,7 +168,7 @@ const RawInputDate: React.FC<
         >
           <CalendarIcon className={cn('h-4 w-4', disabled && 'opacity-50')} />
         </InputGroupAddon>
-        <HuiDrawer
+        <HuiDrawerM
           onOpenChange={setOpen}
           open={open}
           position="bottom"
@@ -186,7 +189,7 @@ const RawInputDate: React.FC<
             />
           )}
           <HuiDrawerBody className="flex flex-col items-center px-6 py-4">{calendar}</HuiDrawerBody>
-        </HuiDrawer>
+        </HuiDrawerM>
       </InputGroup>
     );
   }
@@ -213,22 +216,43 @@ const EnhancedInputDate = withInputField(RawInputDate);
 
 /** Props for HuiInputDate. */
 type HuiInputDateProps = BaseInputDateProps & FieldLayoutProps;
-/** Date picker. Renders a Popover + Calendar on desktop, a bottom Drawer + Calendar on mobile. */
-const HuiInputDate: React.FC<HuiInputDateProps> = (props) => {
-  const { value, onChange, ...rest } = props;
+
+const HuiInputDateCore: React.FC<HuiInputDateProps & { isMobile: boolean }> = ({
+  isMobile,
+  ...props
+}) => {
+  const { value, onChange } = props;
   const onClear =
-    value !== null && !props.readOnly && !props.disabled ? () => onChange(null) : undefined;
+    value !== null && !props.readOnly && !props.disabled ? () => onChange?.(null) : undefined;
 
   return (
     <EnhancedInputDate
-      {...rest}
+      {...props}
       drawerTitle={props.label ?? props.placeholder}
-      onChange={onChange}
+      isMobile={isMobile}
       onClear={onClear}
-      value={value}
     />
   );
 };
 
-export { HuiInputDate };
+/** Desktop layout — a Popover + Calendar. */
+const HuiInputDateD: React.FC<HuiInputDateProps> = (props) => (
+  <HuiInputDateCore {...props} isMobile={false} />
+);
+
+/** Mobile layout — a bottom Drawer + Calendar. */
+const HuiInputDateM: React.FC<HuiInputDateProps> = (props) => (
+  <HuiInputDateCore {...props} isMobile={true} />
+);
+
+/** Date picker. Renders a Popover + Calendar on desktop, a bottom Drawer + Calendar on mobile.
+ * Picks HuiInputDateD or HuiInputDateM via useIsMobile() — use those directly instead when the
+ * viewport is already known, which also skips the useIsMobile()/HandyShadcnUiProvider
+ * requirement entirely. */
+const HuiInputDate: React.FC<HuiInputDateProps> = (props) => {
+  const isMobile = useIsMobile();
+  return isMobile ? <HuiInputDateM {...props} /> : <HuiInputDateD {...props} />;
+};
+
+export { HuiInputDate, HuiInputDateD, HuiInputDateM };
 export type { HuiInputDateProps };

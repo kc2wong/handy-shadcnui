@@ -25,7 +25,7 @@ describe('HuiInputTextArea', () => {
   });
 
   it('renders as disabled', () => {
-    render(<HuiInputTextArea disabled label="Bio" onChange={vi.fn()} value="Hello" />);
+    render(<HuiInputTextArea disabled label="Bio" value="Hello" />);
     expect(screen.getByLabelText('Bio')).toBeDisabled();
   });
 });
