@@ -76,6 +76,7 @@ const RawInputRadio: React.FC<
   BaseRadioGroupProps & {
     id?: string;
     radioListLayout: RadioListLayout;
+    isMobile?: boolean;
   }
 > = ({
   id,
@@ -90,6 +91,10 @@ const RawInputRadio: React.FC<
   className,
   style,
   readOnly = false,
+  // Not used by this component — the D/M wrappers below pass it through only so
+  // EnhancedInputRadioD/M (withInputField(RawInputRadio)) type-check; discarded here rather than
+  // left in the destructured props, matching hui-input-text.tsx's own RawInputText.
+  isMobile: _isMobile,
 }) => {
   const handleChange = (nextValue: string) => {
     if (!readOnly) {
