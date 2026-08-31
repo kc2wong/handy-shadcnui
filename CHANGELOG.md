@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2] - 2026-08-31
+
+### Fixed
+
+- `hui-table-core.tsx` imported `toggleVariants` from `src/components/shadcn/ui/toggle-variants.ts`
+  — a genuine hand-written file (split out of shadcn's own `toggle.tsx` so this plain,
+  side-effect-free className generator could be called directly from a Server Component), but one
+  that lived inside the CLI-managed, gitignored `src/components/shadcn/ui/**` directory, so it was
+  never actually committed to git — it only ever existed locally on the machine that wrote it.
+  **The already-published 1.1.1 npm package itself is unaffected** (`build:lib`'s `preserveModules`
+  output mirrors source structure 1:1, and the file existed locally when 1.1.1 was built, so
+  `dist/components/shadcn/ui/toggle-variants.js` is genuinely present in the published tarball —
+  confirmed by unpacking it directly from the registry). What broke is *reproducing* that build
+  from the git source tree: the public demo's own CI (`yarn build` → `Cannot find module
+  '@/components/shadcn/ui/toggle-variants'`), and any future fresh clone rebuilding/republishing
+  this package would have hit the identical error. Moved the file to `src/lib/toggle-variants.ts`
+  (hand-maintained, tracked in git, outside anything `shadcn:sync` touches) and `hui-table-core.tsx`'s
+  import updated to match. Verified by actually reproducing CI's steps locally (`yarn shadcn:sync
+  && yarn build`), not just `tsc`.
+
 ## [1.1.1] - 2026-08-31
 
 ### Fixed

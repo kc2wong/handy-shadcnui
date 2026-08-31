@@ -25,9 +25,9 @@ import {
   TableRow,
 } from '@/components/shadcn/ui/table';
 import { Toggle } from '@/components/shadcn/ui/toggle';
-import { toggleVariants } from '@/components/shadcn/ui/toggle-variants';
 import type { LoggingLevel } from '@/contexts/handy-shadcn-ui-context';
 import { template } from '@/lib/string-util';
+import { toggleVariants } from '@/lib/toggle-variants';
 import { cn } from '@/lib/utils';
 
 import { HuiTooltip } from './hui-tooltip';
